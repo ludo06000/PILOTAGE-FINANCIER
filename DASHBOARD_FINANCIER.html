@@ -1,0 +1,2939 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101d36" />
+    <title>LUDO — Analyse Chiffre d'Affaires</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+      :root {
+        --navy: #101d36;
+        --navy2: #182b4b;
+        --blue: #2878f0;
+        --cyan: #16b8c5;
+        --green: #0c9b82;
+        --red: #d94d59;
+        --orange: #e99a35;
+        --ink: #1d293b;
+        --muted: #758196;
+        --line: #e6ebf2;
+        --bg: #f4f6fa;
+        --card: #fff;
+        --shadow: 0 8px 26px rgba(20, 39, 70, 0.06);
+        --radius: 16px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.5 Inter,
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      .hidden {
+        display: none !important;
+      }
+
+        /* MODE OPERATOIRE - IMPORT EXCEL */
+        .modop {
+        margin-top: 20px;
+        padding: 22px;
+        text-align: left;
+        background: rgba(255,255,255,.07);
+        border: 1px solid rgba(159,190,231,.25);
+        border-radius: 16px;
+        color: #eaf2fc;
+        }
+
+        .modop-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        }
+
+        .modop-icon {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #287bc5;
+        font-weight: bold;
+        font-size: 19px;
+        }
+
+        .modop-header h3 {
+        margin: 0;
+        font-size: 13px;
+        letter-spacing: .12em;
+        }
+
+        .modop-header p {
+        margin: 4px 0 0;
+        color: #aabbd2;
+        font-size: 11px;
+        }
+
+        .modop-intro {
+        padding: 13px;
+        margin-bottom: 16px;
+        background: rgba(45,125,210,.13);
+        border-radius: 10px;
+        font-size: 12px;
+        }
+
+        .modop-intro p {
+        margin: 6px 0 0;
+        color: #bdcce0;
+        line-height: 1.6;
+        }
+
+        .modop-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        }
+
+        .modop-item {
+        padding: 11px;
+        background: rgba(255,255,255,.055);
+        border: 1px solid rgba(255,255,255,.08);
+        border-radius: 9px;
+        }
+
+        .modop-item strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #75baff;
+        font-size: 11px;
+        }
+
+        .modop-item span {
+        display: block;
+        color: #c3d0e1;
+        font-size: 10px;
+        line-height: 1.5;
+        }
+
+        .modop-warning {
+        margin-top: 16px;
+        padding: 13px;
+        background: rgba(232,166,63,.10);
+        border: 1px solid rgba(232,166,63,.25);
+        border-radius: 10px;
+        font-size: 11px;
+        }
+
+        .modop-warning strong {
+        color: #ffd18a;
+        }
+
+        .modop-warning ul {
+        padding-left: 18px;
+        margin: 8px 0 0;
+        color: #d3ddeb;
+        line-height: 1.8;
+        }
+
+        .modop-footer {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255,255,255,.12);
+        color: #9eacc2;
+        font-size: 10px;
+        line-height: 1.5;
+        }
+
+        @media(max-width:520px) {
+        .modop {
+            padding: 15px;
+        }
+
+        .modop-columns {
+            grid-template-columns: 1fr;
+        }
+        }
+
+      .app {
+        min-height: 100vh;
+      }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 250px;
+        background: linear-gradient(180deg, var(--navy), #142746);
+        color: #fff;
+        padding: 24px 16px;
+        z-index: 20;
+        display: flex;
+        flex-direction: column;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 4px 10px 28px;
+      }
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ff0000, #ffffff);
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        font-size: 17px;
+      }
+      .brand strong {
+        letter-spacing: 0.13em;
+        font-size: 15px;
+      }
+      .brand small {
+        display: block;
+        color: #9eacc2;
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        margin-top: 2px;
+      }
+      .nav-label {
+        color: #7f91ad;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        padding: 12px 12px 8px;
+      }
+      .nav button {
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: #b8c4d7;
+        padding: 11px 12px;
+        border-radius: 10px;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 2px 0;
+        font-weight: 550;
+        transition: 0.2s;
+      }
+      .nav button:hover,
+      .nav button.active {
+        background: rgba(66, 133, 244, 0.18);
+        color: #fff;
+      }
+      .nav button.active {
+        box-shadow: inset 3px 0 #48a0ff;
+      }
+      .nav-ico {
+        width: 19px;
+        text-align: center;
+        font-size: 16px;
+      }
+      .side-foot {
+        margin-top: auto;
+        color: #8292ab;
+        font-size: 11px;
+        padding: 16px 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .main {
+        margin-left: 250px;
+        min-height: 100vh;
+      }
+      .topbar {
+        height: 76px;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 30px;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      .top-title {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .top-title b {
+        display: block;
+        color: var(--ink);
+        font-size: 16px;
+      }
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .file-chip {
+        font-size: 11px;
+        color: #66748a;
+        background: #f2f5fa;
+        border: 1px solid var(--line);
+        padding: 8px 11px;
+        border-radius: 9px;
+        max-width: 260px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: #fff;
+        color: var(--ink);
+        border-radius: 9px;
+        padding: 9px 13px;
+        font-weight: 650;
+        font-size: 12px;
+      }
+      .btn:hover {
+        border-color: #b9c9df;
+      }
+      .btn-primary {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #1767dc;
+      }
+      .btn-quiet {
+        background: #f5f7fb;
+      }
+      .content {
+        padding: 26px 30px 48px;
+        max-width: 1700px;
+        margin: auto;
+      }
+      .page-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 20px;
+      }
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        color: var(--blue);
+        font-weight: 850;
+        text-transform: uppercase;
+      }
+      .page-head h1 {
+        font-size: 25px;
+        margin: 3px 0 4px;
+        letter-spacing: -0.04em;
+      }
+      .page-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .filters {
+        background: #fff;
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        border-radius: 14px;
+        padding: 14px;
+        display: grid;
+        grid-template-columns: repeat(7, minmax(110px, 1fr)) auto;
+        gap: 9px;
+        margin-bottom: 20px;
+      }
+      .filter label {
+        display: block;
+        font-size: 10px;
+        color: var(--muted);
+        font-weight: 750;
+        margin: 0 0 5px 2px;
+      }
+      .filter select,
+      .filter input {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid var(--line);
+        background: #fbfcfe;
+        border-radius: 8px;
+        padding: 9px 8px;
+        color: var(--ink);
+        font-size: 12px;
+        outline: none;
+      }
+      .filter select:focus,
+      .filter input:focus {
+        border-color: #8bb5f7;
+      }
+      .filter-actions {
+        display: flex;
+        align-items: end;
+      }
+      .active-filters {
+        font-size: 11px;
+        color: var(--muted);
+        margin: -12px 0 16px 3px;
+        min-height: 14px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 13px;
+        margin-bottom: 18px;
+      }
+      .kpi {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 17px 18px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+      .kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .kpi-icon {
+        width: 29px;
+        height: 29px;
+        display: grid;
+        place-items: center;
+        background: #edf4ff;
+        color: var(--blue);
+        border-radius: 9px;
+        font-size: 14px;
+      }
+      .kpi-value {
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        margin: 10px 0 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .kpi-foot {
+        font-size: 10px;
+        color: var(--muted);
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .delta.pos {
+        color: var(--green);
+        font-weight: 750;
+      }
+      .delta.neg {
+        color: var(--red);
+        font-weight: 750;
+      }
+      .delta.neutral {
+        color: var(--muted);
+      }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 18px;
+        min-width: 0;
+      }
+      .panel-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+      }
+      .panel h3 {
+        margin: 0;
+        font-size: 14px;
+        letter-spacing: -0.01em;
+      }
+      .panel-sub {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .chart-wrap {
+        height: 280px;
+        position: relative;
+      }
+      .chart-wrap.tall {
+        height: 340px;
+      }
+      .chart-wrap.short {
+        height: 220px;
+      }
+      .section-title {
+        font-size: 15px;
+        margin: 22px 0 12px;
+      }
+      .table-tools {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .table-tools input,
+      .table-tools select,
+      .field {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 10px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .table-tools input {
+        min-width: 220px;
+      }
+      .table-wrap {
+        overflow: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      th {
+        background: #f6f8fb;
+        color: #65738a;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        text-align: left;
+        padding: 11px 12px;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      th button {
+        border: 0;
+        background: none;
+        color: inherit;
+        font-weight: 800;
+        text-transform: inherit;
+        letter-spacing: inherit;
+        padding: 0;
+      }
+      td {
+        padding: 10px 12px;
+        border-top: 1px solid #edf0f5;
+      }
+      tbody tr:hover {
+        background: #f8fbff;
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .tag {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 3px 8px;
+        background: #eef4ff;
+        color: #326fc6;
+        font-size: 10px;
+        font-weight: 750;
+      }
+      .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .empty {
+        padding: 48px 20px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .empty strong {
+        display: block;
+        color: var(--ink);
+        font-size: 14px;
+        margin-bottom: 5px;
+      }
+      .notice {
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 12px;
+        margin: 12px 0;
+      }
+      .notice.warn {
+        background: #fff7e9;
+        color: #94601a;
+        border: 1px solid #f4dfb8;
+      }
+      .notice.error {
+        background: #fff0f1;
+        color: #ad3541;
+        border: 1px solid #f2c8cc;
+      }
+      .notice.good {
+        background: #eaf8f5;
+        color: #087e6b;
+        border: 1px solid #c5ece4;
+      }
+      .upload-screen {
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 70% 15%, #203d66 0%, transparent 42%),
+          linear-gradient(135deg, #0d1930, #172d4d);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        color: #fff;
+      }
+      .upload-shell {
+        width: min(720px, 100%);
+        text-align: center;
+      }
+      .upload-brand {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 42px;
+      }
+      .upload-brand .brand-mark {
+        width: 48px;
+        height: 48px;
+        font-size: 21px;
+      }
+      .upload-brand strong {
+        font-size: 18px;
+        letter-spacing: 0.16em;
+      }
+      .upload-shell h1 {
+        font-size: clamp(28px, 5vw, 43px);
+        letter-spacing: -0.045em;
+        margin: 0 0 8px;
+      }
+      .upload-shell > p {
+        color: #aabbd2;
+        margin: 0 0 34px;
+        font-size: 15px;
+      }
+      .dropzone {
+        border: 1.5px dashed rgba(159, 190, 231, 0.55);
+        background: rgba(255, 255, 255, 0.055);
+        border-radius: 20px;
+        padding: 42px 25px;
+        transition: 0.2s;
+      }
+      .dropzone.drag {
+        border-color: #56a4ff;
+        background: rgba(55, 128, 232, 0.16);
+        transform: scale(1.01);
+      }
+      .excel-icon {
+        width: 56px;
+        height: 56px;
+        margin: 0 auto 17px;
+        border-radius: 15px;
+        background: #107c41;
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        font-size: 23px;
+        box-shadow: 0 8px 24px #071a2d;
+      }
+      .dropzone h2 {
+        font-size: 17px;
+        margin: 0 0 7px;
+      }
+      .dropzone p {
+        color: #aabbd2;
+        margin: 0 0 20px;
+        font-size: 12px;
+      }
+      .privacy {
+        color: #8fa4bf;
+        font-size: 11px;
+        margin-top: 17px;
+      }
+      .privacy span {
+        color: #4dd4b5;
+      }
+      .upload-status {
+        margin: 18px auto 0;
+        max-width: 500px;
+        color: #dce7f5;
+        font-size: 12px;
+      }
+      .progress {
+        height: 5px;
+        background: #304663;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 10px;
+      }
+      .progress > i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: #32c5bb;
+        transition: width 0.2s;
+      }
+      .mobile-menu {
+        display: none;
+      }
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+      }
+      .two-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .report-head {
+        display: none;
+      }
+      @media (max-width: 1250px) {
+        .filters {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .kpis {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 850px) {
+        .sidebar {
+          width: 70px;
+          padding: 18px 9px;
+        }
+        .brand {
+          padding: 4px 6px 25px;
+        }
+        .brand strong,
+        .brand small,
+        .nav-label,
+        .nav button .nav-text,
+        .side-foot {
+          display: none;
+        }
+        .brand-mark {
+          width: 42px;
+          height: 42px;
+        }
+        .nav button {
+          justify-content: center;
+          padding: 12px 5px;
+        }
+        .nav-ico {
+          font-size: 18px;
+        }
+        .main {
+          margin-left: 70px;
+        }
+        .topbar {
+          padding: 0 16px;
+        }
+        .content {
+          padding: 20px 16px 36px;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr;
+        }
+        .filters {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .page-head h1 {
+          font-size: 22px;
+        }
+      }
+      @media (max-width: 520px) {
+        .topbar {
+          height: 65px;
+        }
+        .file-chip {
+          display: none;
+        }
+        .kpis {
+          grid-template-columns: 1fr 1fr;
+          gap: 9px;
+        }
+        .kpi {
+          padding: 13px;
+        }
+        .kpi-value {
+          font-size: 19px;
+        }
+        .kpi-top {
+          font-size: 10px;
+        }
+        .filters {
+          grid-template-columns: 1fr 1fr;
+        }
+        .filter-actions {
+          grid-column: span 2;
+        }
+        .filter-actions .btn {
+          width: 100%;
+        }
+        .page-head {
+          display: block;
+        }
+        .page-head .btn {
+          margin-top: 12px;
+        }
+        .upload-shell > p {
+          font-size: 13px;
+        }
+        .dropzone {
+          padding: 32px 16px;
+        }
+      }
+      @media print {
+        .sidebar,
+        .topbar,
+        .filters,
+        .table-tools,
+        .pagination,
+        .no-print {
+          display: none !important;
+        }
+        .main {
+          margin: 0;
+        }
+        .content {
+          padding: 0;
+          max-width: none;
+        }
+        .page {
+          display: none !important;
+        }
+        .page.active {
+          display: block !important;
+        }
+        .panel,
+        .kpi {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+        .report-head {
+          display: block;
+          margin-bottom: 18px;
+        }
+        .chart-wrap {
+          height: 230px;
+        }
+        .grid-2,
+        .grid-3 {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="welcome" class="upload-screen">
+    <div class="upload-shell">
+        <div class="upload-brand">
+          <div class="brand-mark">TD</div>
+          <div>
+            <strong>Team Dev Development</strong
+            ><small
+              style="
+                display: block;
+                color: #9eacc2;
+                letter-spacing: 0.2em;
+                font-size: 10px;
+              "
+              >DIRECTION FINANCIÈRE</small
+            >
+          </div>
+        </div>
+        <div class="eyebrow" style="color: #65b5ff">
+          BUSINESS INTELLIGENCE FINANCIÈRE
+        </div>
+        <h1>PILOTAGE FINANCIER</h1>
+        <p>Votre performance financière, en temps réel.</p>
+        <div id="dropzone" class="dropzone">
+          <div class="excel-icon">X</div>
+          <h2>Connectez vos données financières</h2>
+          <p>
+            Glissez-déposez votre fichier ici ou cliquez pour parcourir vos
+            fichiers
+          </p>
+          <button class="btn btn-primary" id="browseBtn">
+            Connecter mon fichier Excel
+          </button>
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.xlsm" hidden />
+          <div></div>
+        </div>
+        <div class="modop">
+            <div class="modop-header">
+                <div class="modop-icon">i</div>
+                <div>
+                <h3>MODE OPÉRATOIRE</h3>
+                <p>Préparation du fichier Excel avant importation</p>
+                </div>
+            </div>
+
+            <div class="modop-intro">
+                <strong>Format du fichier attendu</strong>
+                <p>
+                Fichier Excel au format .xlsx, .xls ou .xlsm.
+                Les données doivent être organisées dans une feuille
+                contenant les 12 colonnes obligatoires ci-dessous.
+                </p>
+            </div>
+
+            <div class="modop-columns">
+                <div class="modop-item">
+                    <strong>Colonne1. Num facture</strong>
+                    <span>Numéro ou référence de la facture.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 2. Date factures</strong>
+                    <span>Date de facturation au format date Excel.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 3. Acte</strong>
+                    <span>Désignation ou nature de l'acte.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 4. Centre</strong>
+                    <span>Nom de la ville  ou du magasin concerné.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 5. Montant TTC</strong>
+                    <span>Montant toutes taxes comprises, au format numérique.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 6. Montant HT</strong>
+                    <span>Montant hors taxes, au format numérique.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 7. TVA</strong>
+                    <span>Montant de la TVA, au format numérique.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 8. Affectation Activité</strong>
+                    <span>Catégorie ou affectation Activité.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 9. ANNEE</strong>
+                    <span>Année de référence (ex. : 2026).</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 10. MOIS</strong>
+                    <span>Mois de référence (ex. : Janvier ).</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 11. QUARTER</strong>
+                    <span>Trimestre de référence (ex. : T1).</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 12. Operateurs</strong>
+                    <span>Nom de l'opérateur concerné.</span>
+                </div>
+            </div>
+
+            <div class="modop-warning">
+                <strong>Points de vigilance</strong>
+                <ul>
+                <li>Les 12 colonnes doivent être présentes.</li>
+                <li>Les en-têtes doivent respecter les noms attendus
+                    ou leurs variantes reconnues par l'application.</li>
+                <li>Les montants doivent être des valeurs numériques.</li>
+                <li>Les dates doivent être reconnues par Excel.</li>
+                <li>Les en-têtes doivent se trouver dans les
+                    30 premières lignes de la feuille.</li>
+                </ul>
+            </div>
+
+            <div class="modop-footer">
+                <strong>Confidentialité :</strong>
+                les données sont traitées localement dans votre navigateur.
+                Aucun fichier n'est envoyé sur un serveur.
+            </div>
+        </div>
+    </div>
+    </section>
+
+    <div id="app" class="app hidden">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div><strong>Team Dev Development</strong><small>PILOTAGE FINANCIER</small></div>
+        </div>
+        <div class="nav-label">ANALYSE FINANCIÈRE</div>
+        <nav class="nav" id="navigation">
+          <button class="active" data-page="overview">
+            <span class="nav-ico">◫</span
+            ><span class="nav-text">Vue d'ensemble</span>
+          </button>
+          <button data-page="revenue">
+            <span class="nav-ico">↗</span
+            ><span class="nav-text">Analyse du chiffre d'affaires</span>
+          </button>
+          <button data-page="time">
+            <span class="nav-ico">◷</span
+            ><span class="nav-text">Analyse temporelle</span>
+          </button>
+          <button data-page="operators">
+            <span class="nav-ico">♙</span
+            ><span class="nav-text">Analyse par opérateur</span>
+          </button>
+          <button data-page="care">
+            <span class="nav-ico">✣</span
+            ><span class="nav-text">Analyse par soin</span>
+          </button>
+          <button data-page="centres">
+            <span class="nav-ico">⌂</span
+            ><span class="nav-text">Analyse par centre</span>
+          </button>
+          <button data-page="cross">
+            <span class="nav-ico">▦</span
+            ><span class="nav-text">Analyses croisées</span>
+          </button>
+          <button data-page="invoices">
+            <span class="nav-ico">▤</span
+            ><span class="nav-text">Détail des factures</span>
+          </button>
+        </nav>
+        <div class="side-foot">
+          Données confidentielles · Traitement local<br /><span id="sideRows"
+            >Aucun fichier chargé</span
+          >
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div class="top-title">
+            <b id="topPageTitle">Vue d'ensemble</b
+            ><span id="topSubtitle">Pilotage de la performance financière</span>
+          </div>
+          <div class="top-actions">
+            <span class="file-chip" id="fileName">—</span
+            ><button class="btn" id="printBtn">Imprimer / PDF</button
+            ><button class="btn btn-primary" id="changeFileBtn">
+              Changer de fichier</button
+            ><input
+              id="replaceInput"
+              type="file"
+              accept=".xlsx,.xls,.xlsm"
+              hidden
+            />
+          </div>
+        </header>
+        <div class="content">
+          <div class="report-head">
+            <h1>PILOTAGE FINANCIER CYRNOS</h1>
+            <p id="printMeta"></p>
+          </div>
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">ESPACE DE PILOTAGE</div>
+              <h1 id="pageTitle">Vue d'ensemble</h1>
+              <p id="pageDescription">
+                Synthèse financière consolidée à partir du fichier importé.
+              </p>
+            </div>
+            <div class="no-print">
+              <button class="btn" id="exportSummary">
+                Exporter la synthèse CSV
+              </button>
+            </div>
+          </div>
+          <div class="filters no-print" id="globalFilters">
+            <div class="filter">
+              <label>ANNÉE</label
+              ><select id="fYear">
+                <option value="">Toutes les années</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>DATE DE DÉBUT</label><input id="fStart" type="date" />
+            </div>
+            <div class="filter">
+              <label>DATE DE FIN</label><input id="fEnd" type="date" />
+            </div>
+            <div class="filter">
+              <label>MOIS</label
+              ><select id="fMonth">
+                <option value="">Tous les mois</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>TRIMESTRE</label
+              ><select id="fQuarter">
+                <option value="">Tous</option>
+                <option value="1">T1</option>
+                <option value="2">T2</option>
+                <option value="3">T3</option>
+                <option value="4">T4</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>OPÉRATEUR</label
+              ><select id="fOperator">
+                <option value="">Tous</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>CENTRE</label
+              ><select id="fCentre">
+                <option value="">Tous</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>SOIN / AFFECTATION</label
+              ><select id="fCare">
+                <option value="">Tous</option>
+              </select>
+            </div>
+            <div class="filter filter-actions">
+              <button class="btn btn-quiet" id="resetFilters">
+                Réinitialiser les filtres
+              </button>
+            </div>
+          </div>
+          <div class="active-filters" id="filterSummary"></div>
+          <section id="page-overview" class="page active">
+            <div id="overviewKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Évolution annuelle du chiffre d'affaires</h3>
+                    <div class="panel-sub">Montants HT et TTC par exercice</div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="annualChart"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Évolution mensuelle</h3>
+                    <div class="panel-sub">
+                      Comparaison des exercices sélectionnés
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="monthlyChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Performance trimestrielle</h3>
+                    <div class="panel-sub">
+                      CA TTC par trimestre et par année
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="quarterChart"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Contribution des opérateurs</h3>
+                    <div class="panel-sub">Classement selon le CA TTC</div>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="operatorChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Contribution des soins / machines</h3>
+                    <div class="panel-sub">
+                      Affectation Soins.Machines Cyrnos
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="careChart"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Performance par centre</h3>
+                    <div class="panel-sub">Comparaison du CA TTC et HT</div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="centreChart"></canvas></div>
+              </div>
+            </div>
+          </section>
+          <section id="page-revenue" class="page">
+            <div id="revenueKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>CA TTC / HT par année</h3>
+                    <div class="panel-sub">Lecture comparative</div>
+                  </div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="revAnnual"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Structure du chiffre d'affaires</h3>
+                    <div class="panel-sub">
+                      HT, TVA et TTC — sommes issues du fichier
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap tall"><canvas id="revMix"></canvas></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>Synthèse financière par exercice</h3></div>
+              </div>
+              <div id="annualTable"></div>
+            </div>
+          </section>
+          <section id="page-time" class="page">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Analyse annuelle</h3>
+                  <div class="panel-sub">
+                    CA, TVA, factures et évolutions calculés sur les exercices
+                    disponibles
+                  </div>
+                </div>
+              </div>
+              <div id="timeAnnualTable"></div>
+            </div>
+            <div class="grid-2" style="margin-top: 16px">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Comparaison mensuelle</h3>
+                    <div class="panel-sub">
+                      Les mois sans donnée restent distincts des montants nuls
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="timeMonthly"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Comparaison trimestrielle</h3>
+                    <div class="panel-sub">
+                      Les périodes incomplètes sont signalées
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="timeQuarter"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="panel" style="margin-top: 16px">
+              <div class="panel-head">
+                <div><h3>Tableau mensuel multi-années</h3></div>
+              </div>
+              <div id="monthTable"></div>
+            </div>
+          </section>
+          <section id="page-operators" class="page">
+            <div id="operatorKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Classement des opérateurs</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="operatorPageChart"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Évolution annuelle par opérateur</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="operatorYearChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>Détail des opérateurs</h3></div>
+              </div>
+              <div id="operatorTable"></div>
+            </div>
+          </section>
+          <section id="page-care" class="page">
+            <div id="careKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Classement des soins / machines</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="carePageChart"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Évolution annuelle des soins</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="careYearChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>Détail des soins / affectations</h3></div>
+              </div>
+              <div id="careTable"></div>
+            </div>
+          </section>
+          <section id="page-centres" class="page">
+            <div id="centreKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Comparaison des centres</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="centrePageChart"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Évolution annuelle par centre</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="centreYearChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>Tableau de performance des centres</h3></div>
+              </div>
+              <div id="centreTable"></div>
+            </div>
+          </section>
+          <section id="page-cross" class="page">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Tableau croisé dynamique</h3>
+                  <div class="panel-sub">
+                    Choisissez les dimensions et l'indicateur. Les filtres
+                    globaux s'appliquent également.
+                  </div>
+                </div>
+              </div>
+              <div class="table-tools">
+                <label
+                  >EN LIGNES
+                  <select id="pivotRows" class="field">
+                    <option value="operator">Opérateur</option>
+                    <option value="care">Soin / affectation</option>
+                    <option value="centre">Centre</option>
+                    <option value="year">Année</option>
+                    <option value="month">Mois</option>
+                    <option value="quarter">Trimestre</option>
+                  </select></label
+                ><label
+                  >EN COLONNES
+                  <select id="pivotCols" class="field">
+                    <option value="year">Année</option>
+                    <option value="operator">Opérateur</option>
+                    <option value="care">Soin / affectation</option>
+                    <option value="centre">Centre</option>
+                    <option value="quarter">Trimestre</option>
+                    <option value="month">Mois</option>
+                  </select></label
+                ><label
+                  >INDICATEUR
+                  <select id="pivotMetric" class="field">
+                    <option value="ttc">CA TTC</option>
+                    <option value="ht">CA HT</option>
+                    <option value="vat">TVA</option>
+                    <option value="count">Nombre de lignes</option>
+                    <option value="invoices">Factures uniques</option>
+                    <option value="average">Panier moyen TTC</option>
+                  </select></label
+                ><button class="btn btn-primary" id="buildPivot">
+                  Actualiser le croisement
+                </button>
+              </div>
+              <div id="pivotTable"></div>
+            </div>
+          </section>
+          <section id="page-invoices" class="page">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Explorateur des factures</h3>
+                  <div class="panel-sub" id="invoiceCount"></div>
+                </div>
+                <button class="btn btn-primary no-print" id="exportInvoices">
+                  Exporter les résultats CSV
+                </button>
+              </div>
+              <div class="table-tools no-print">
+                <input
+                  id="invoiceSearch"
+                  placeholder="Rechercher une facture, un acte, un opérateur…"
+                /><select id="pageSize" class="field">
+                  <option>25</option>
+                  <option>50</option>
+                  <option>100</option>
+                  <option>250</option></select
+                ><span class="muted">lignes par page</span>
+              </div>
+              <div id="invoiceTable"></div>
+              <div class="pagination no-print">
+                <span id="pageInfo"></span>
+                <div>
+                  <button class="btn" id="prevPage">Précédent</button>
+                  <button class="btn" id="nextPage">Suivant</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div id="globalNotice"></div>
+        </div>
+      </main>
+    </div>
+    <script>
+      "use strict";
+      const $ = (s) => document.querySelector(s),
+        $$ = (s) => [...document.querySelectorAll(s)];
+      const MONTHS = [
+        "Janvier",
+        "Février",
+        "Mars",
+        "Avril",
+        "Mai",
+        "Juin",
+        "Juillet",
+        "Août",
+        "Septembre",
+        "Octobre",
+        "Novembre",
+        "Décembre",
+      ];
+      const REQUIRED = [
+        [
+          "invoice",
+          "Num facture",
+          [
+            "num facture",
+            "numero facture",
+            "n facture",
+            "no facture",
+            "numéro facture",
+          ],
+        ],
+        [
+          "date",
+          "Date factures",
+          ["date factures", "date facture", "date de facture"],
+        ],
+        ["act", "Acte", ["acte"]],
+        ["centre", "Centre", ["centre"]],
+        ["ttc", "Montant TTC", ["montant ttc", "total ttc"]],
+        ["ht", "Montant HT", ["montant ht", "total ht"]],
+        ["vat", "TVA", ["tva", "montant tva"]],
+        [
+          "care",
+          "Affectation Soins.Machines Cyrnos",
+          [
+            "affectation soins machines cyrnos",
+            "affectation soins machines",
+            "affectation soins",
+            "soins machines cyrnos",
+          ],
+        ],
+        ["year", "ANNEE", ["annee", "année", "an"]],
+        ["month", "MOIS", ["mois"]],
+        ["quarter", "QUARTER", ["quarter", "trimestre"]],
+        [
+          "operator",
+          "Operateurs",
+          ["operateurs", "operateur", "opérateur", "opérateurs"],
+        ],
+      ];
+      let rows = [],
+        originalRows = [],
+        fileMeta = {},
+        charts = {},
+        currentPage = "overview",
+        invoicePage = 1,
+        sortState = { key: "date", dir: -1 },
+        filteredInvoiceRows = [];
+      const euro = (n) =>
+        n == null || !Number.isFinite(n)
+          ? "Non disponible"
+          : new Intl.NumberFormat("fr-FR", {
+              style: "currency",
+              currency: "EUR",
+            }).format(n);
+      const number = (n) =>
+        new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(n);
+      const pct = (n) =>
+        Number.isFinite(n) ? number(n) + " %" : "Non disponible";
+      const safe = (v) =>
+        v == null || String(v).trim() === ""
+          ? "Non renseigné"
+          : String(v).trim();
+      const norm = (s) =>
+        String(s ?? "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+      function parseAmount(v) {
+        if (v == null || v === "") return null;
+        if (typeof v === "number") return Number.isFinite(v) ? v : null;
+        let s = String(v)
+          .trim()
+          .replace(/\s|\u00a0/g, "")
+          .replace(/[€$£]/g, "");
+        if (!s) return null;
+        if (s.includes(",") && s.includes(".")) {
+          if (s.lastIndexOf(",") > s.lastIndexOf("."))
+            s = s.replace(/\./g, "").replace(",", ".");
+          else s = s.replace(/,/g, "");
+        } else if (s.includes(",")) s = s.replace(",", ".");
+        const n = Number(s);
+        return Number.isFinite(n) ? n : null;
+      }
+      function parseDate(v, cell) {
+        if (v instanceof Date && !isNaN(v)) return v;
+        if (typeof v === "number" && v > 0) {
+          const d = XLSX.SSF.parse_date_code(v);
+          if (d) return new Date(d.y, d.m - 1, d.d);
+        }
+        if (typeof v === "string" && v.trim()) {
+          const s = v.trim();
+          let m = s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+          if (m) {
+            let y = +m[3];
+            if (y < 100) y += y < 50 ? 2000 : 1900;
+            return new Date(y, +m[2] - 1, +m[1]);
+          }
+          const d = new Date(s);
+          if (!isNaN(d)) return d;
+        }
+        return null;
+      }
+      function excelDateFormat(wb, sheet, cell) {
+        const v = cell?.v;
+        if (
+          cell?.t === "n" &&
+          typeof v === "number" &&
+          cell.z &&
+          XLSX.SSF.is_date(cell.z)
+        )
+          return parseDate(v);
+        return parseDate(v);
+      }
+      function detectSheet(wb) {
+        let best = null;
+        for (const name of wb.SheetNames) {
+          const ws = wb.Sheets[name],
+            grid = XLSX.utils.sheet_to_json(ws, {
+              header: 1,
+              defval: null,
+              raw: true,
+              range: 0,
+            });
+          for (let r = 0; r < Math.min(grid.length, 30); r++) {
+            const heads = grid[r] || [],
+              map = {};
+            heads.forEach((h, i) => {
+              const n = norm(h);
+              if (!n) return;
+              for (const [key, label, aliases] of REQUIRED) {
+                if (aliases.some((a) => norm(a) === n) || norm(label) === n)
+                  map[key] = i;
+              }
+            });
+            const score = Object.keys(map).length;
+            if (!best || score > best.score)
+              best = { name, ws, headerRow: r, map, score, headers: heads };
+            if (score === REQUIRED.length) return best;
+          }
+        }
+        return best;
+      }
+      async function loadFile(file) {
+        const status = $("#welcomeStatus");
+        status.textContent = "Lecture et validation du classeur…";
+        try {
+          if (!window.XLSX)
+            throw Error(
+              "La bibliothèque SheetJS n’a pas pu être chargée. Vérifiez votre connexion internet puis rechargez le fichier HTML.",
+            );
+          const buffer = await file.arrayBuffer();
+          const wb = XLSX.read(buffer, { type: "array", cellDates: true });
+          const found = detectSheet(wb);
+          if (!found || found.score < REQUIRED.length) {
+            const missing = REQUIRED.filter((x) => !found?.map[x[0]]).map(
+              (x) => x[1],
+            );
+            throw Error(
+              "Aucune feuille ne contient toutes les colonnes attendues." +
+                (found
+                  ? " Meilleure correspondance : « " +
+                    found.name +
+                    " » (" +
+                    found.score +
+                    "/" +
+                    REQUIRED.length +
+                    ")."
+                  : "") +
+                " Colonnes manquantes : " +
+                missing.join(", ") +
+                ".",
+            );
+          }
+          const data = XLSX.utils.sheet_to_json(found.ws, {
+            header: 1,
+            defval: null,
+            raw: true,
+            range: found.headerRow + 1,
+          });
+          const parsed = [];
+          let rejected = 0,
+            invalidDates = 0,
+            invalidAmounts = 0;
+          for (let i = 0; i < data.length; i++) {
+            const a = data[i];
+            if (!a || a.every((v) => v == null || String(v).trim() === ""))
+              continue;
+            const get = (k) => a[found.map[k]];
+            const dateCell =
+              found.ws[
+                XLSX.utils.encode_cell({
+                  r: found.headerRow + 1 + i,
+                  c: found.map.date,
+                })
+              ];
+            const date =
+              excelDateFormat(wb, found.name, dateCell) ||
+              parseDate(get("date"));
+            const invoice = safe(get("invoice"));
+            const ttc = parseAmount(get("ttc")),
+              ht = parseAmount(get("ht")),
+              vat = parseAmount(get("vat"));
+            if (
+              invoice === "Non renseigné" &&
+              !date &&
+              ttc == null &&
+              ht == null &&
+              vat == null
+            ) {
+              rejected++;
+              continue;
+            }
+            if (!date) invalidDates++;
+            if (
+              [get("ttc"), get("ht"), get("vat")].some(
+                (v) => v != null && v !== "",
+              ) &&
+              [ttc, ht, vat].some((v) => v == null)
+            )
+              invalidAmounts++;
+            const yr = date
+              ? date.getFullYear()
+              : Number.isFinite(parseAmount(get("year")))
+                ? parseAmount(get("year"))
+                : null;
+            const mo = date ? date.getMonth() + 1 : parseMonth(get("month"));
+            const q = date
+              ? Math.floor(date.getMonth() / 3) + 1
+              : parseQuarter(get("quarter"));
+            parsed.push({
+              invoice,
+              date,
+              act: safe(get("act")),
+              centre: safe(get("centre")),
+              ttc,
+              ht,
+              vat,
+              care: safe(get("care")),
+              year: yr,
+              month: mo,
+              quarter: q,
+              operator: safe(get("operator")),
+              sourceRow: found.headerRow + 2 + i,
+              raw: a,
+            });
+          }
+          if (!parsed.length)
+            throw Error(
+              "Le fichier contient des lignes, mais aucune ligne financière exploitable n’a été détectée.",
+            );
+          rows = parsed;
+          originalRows = parsed.slice();
+          fileMeta = {
+            name: file.name,
+            sheet: found.name,
+            rows: parsed.length,
+            rejected,
+            invalidDates,
+            invalidAmounts,
+            headers: found.headers,
+          };
+          $("#welcome").classList.add("hidden");
+          $("#app").classList.remove("hidden");
+          $("#fileName").textContent = file.name;
+          $("#sideRows").textContent = parsed.length + " lignes exploitables";
+          populateFilters();
+          renderAll();
+          const notes = [];
+          if (rejected)
+            notes.push(rejected + " ligne(s) vides/non exploitables ignorées");
+          if (invalidDates)
+            notes.push(invalidDates + " date(s) non reconnue(s)");
+          if (invalidAmounts)
+            notes.push(
+              invalidAmounts + " ligne(s) avec montant(s) non numérique(s)",
+            );
+          notify(
+            "Fichier chargé : " +
+              parsed.length +
+              " lignes exploitables · Feuille « " +
+              found.name +
+              " »." +
+              (notes.length ? " Contrôles : " + notes.join(" ; ") + "." : ""),
+            notes.length ? "warn" : "good",
+          );
+        } catch (e) {
+          status.innerHTML =
+            '<div class="notice error">' + escapeHtml(e.message) + "</div>";
+          if (!rows.length) $("#welcome").classList.remove("hidden");
+          else notify(e.message, "error");
+        }
+      }
+      function parseMonth(v) {
+        if (v == null) return null;
+        const n = Number(v);
+        if (Number.isInteger(n) && n >= 1 && n <= 12) return n;
+        const s = norm(v);
+        const i = MONTHS.findIndex(
+          (m) => norm(m).startsWith(s) || s.startsWith(norm(m)),
+        );
+        return i >= 0 ? i + 1 : null;
+      }
+      function parseQuarter(v) {
+        if (v == null) return null;
+        const m = String(v).match(/[1-4]/);
+        return m ? +m[0] : null;
+      }
+      function escapeHtml(s) {
+        return String(s).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+      function notify(msg, type = "good") {
+        $("#globalNotice").innerHTML =
+          '<div class="notice ' + type + '">' + escapeHtml(msg) + "</div>";
+        setTimeout(() => {
+          $("#globalNotice").innerHTML = "";
+        }, 7000);
+      }
+      function unique(key) {
+        return [
+          ...new Set(
+            rows
+              .map((r) => r[key])
+              .filter((v) => v != null && v !== "Non renseigné"),
+          ),
+        ].sort((a, b) =>
+          typeof a === "number"
+            ? a - b
+            : String(a).localeCompare(String(b), "fr"),
+        );
+      }
+      function fillSelect(id, values, allLabel) {
+        const el = $(id);
+        const old = el.value;
+        el.innerHTML =
+          '<option value="">' +
+          allLabel +
+          "</option>" +
+          values
+            .map(
+              (v) =>
+                '<option value="' +
+                escapeHtml(v) +
+                '">' +
+                escapeHtml(v) +
+                "</option>",
+            )
+            .join("");
+        if (values.map(String).includes(old)) el.value = old;
+      }
+      function populateFilters() {
+        fillSelect("#fYear", unique("year"), "Toutes les années");
+        fillSelect("#fOperator", unique("operator"), "Tous");
+        fillSelect("#fCentre", unique("centre"), "Tous");
+        fillSelect("#fCare", unique("care"), "Tous");
+        $("#fMonth").innerHTML =
+          '<option value="">Tous les mois</option>' +
+          MONTHS.map(
+            (m, i) => '<option value="' + (i + 1) + '">' + m + "</option>",
+          ).join("");
+      }
+      function getFiltered() {
+        const y = $("#fYear").value,
+          mo = $("#fMonth").value,
+          q = $("#fQuarter").value,
+          op = $("#fOperator").value,
+          ce = $("#fCentre").value,
+          ca = $("#fCare").value,
+          st = $("#fStart").value,
+          en = $("#fEnd").value;
+        return rows.filter(
+          (r) =>
+            (!y || String(r.year) === y) &&
+            (!mo || String(r.month) === mo) &&
+            (!q || String(r.quarter) === q) &&
+            (!op || r.operator === op) &&
+            (!ce || r.centre === ce) &&
+            (!ca || r.care === ca) &&
+            (!st || !r.date || r.date >= new Date(st + "T00:00:00")) &&
+            (!en || !r.date || r.date <= new Date(en + "T23:59:59")),
+        );
+      }
+      function stats(data) {
+        const sum = (k) => data.reduce((s, r) => s + (r[k] ?? 0), 0),
+          valid = (k) => data.some((r) => r[k] != null);
+        const invoices = new Set(
+          data
+            .filter((r) => r.invoice !== "Non renseigné")
+            .map((r) => r.invoice),
+        );
+        return {
+          ttc: valid("ttc") ? sum("ttc") : null,
+          ht: valid("ht") ? sum("ht") : null,
+          vat: valid("vat") ? sum("vat") : null,
+          lines: data.length,
+          invoices: invoices.size,
+          avg:
+            invoices.size && valid("ttc") ? sum("ttc") / invoices.size : null,
+          operators: new Set(
+            data.map((r) => r.operator).filter((v) => v !== "Non renseigné"),
+          ).size,
+          centres: new Set(
+            data.map((r) => r.centre).filter((v) => v !== "Non renseigné"),
+          ).size,
+          cares: new Set(
+            data.map((r) => r.care).filter((v) => v !== "Non renseigné"),
+          ).size,
+        };
+      }
+      function aggregate(data, key) {
+        const m = new Map();
+        data.forEach((r) => {
+          const k = r[key] ?? "Non disponible";
+          if (!m.has(k))
+            m.set(k, {
+              key: k,
+              ttc: 0,
+              ht: 0,
+              vat: 0,
+              lines: 0,
+              invoices: new Set(),
+            });
+          const o = m.get(k);
+          o.ttc += r.ttc ?? 0;
+          o.ht += r.ht ?? 0;
+          o.vat += r.vat ?? 0;
+          o.lines++;
+          if (r.invoice !== "Non renseigné") o.invoices.add(r.invoice);
+        });
+        return [...m.values()]
+          .map((o) => ({
+            ...o,
+            invoices: o.invoices.size,
+            avg: o.invoices ? o.ttc / o.invoices : null,
+          }))
+          .sort((a, b) => b.ttc - a.ttc);
+      }
+      function sumKey(data, key, metric) {
+        return data.reduce(
+          (s, r) => s + (r[key] === metric ? (r.ttc ?? 0) : 0),
+          0,
+        );
+      }
+      function comparison(data) {
+        if (!data.length) return null;
+        const dated = data.filter((r) => r.date);
+        if (!dated.length) return null;
+        const min = Math.min(...dated.map((r) => r.date.getTime())),
+          max = Math.max(...dated.map((r) => r.date.getTime()));
+        const span = max - min + 86400000,
+          prevStart = min - span,
+          prevEnd = min - 1;
+        const prev = rows.filter(
+          (r) =>
+            r.date &&
+            r.date.getTime() >= prevStart &&
+            r.date.getTime() <= prevEnd &&
+            matchesNonDateFilters(r),
+        );
+        return {
+          current: stats(data),
+          previous: stats(prev),
+          has: prev.length > 0,
+        };
+      }
+      function matchesNonDateFilters(r) {
+        return (
+          (!$("#fYear").value || String(r.year) === $("#fYear").value) &&
+          (!$("#fMonth").value || String(r.month) === $("#fMonth").value) &&
+          (!$("#fQuarter").value ||
+            String(r.quarter) === $("#fQuarter").value) &&
+          (!$("#fOperator").value || r.operator === $("#fOperator").value) &&
+          (!$("#fCentre").value || r.centre === $("#fCentre").value) &&
+          (!$("#fCare").value || r.care === $("#fCare").value)
+        );
+      }
+      function kpiCard(label, value, icon, delta) {
+        let d = "";
+        if (
+          delta &&
+          delta.has &&
+          delta.current != null &&
+          delta.previous != null
+        ) {
+          const diff = delta.current - delta.previous,
+            pc =
+              delta.previous !== 0
+                ? (diff / Math.abs(delta.previous)) * 100
+                : null;
+          d =
+            '<span class="delta ' +
+            (diff > 0 ? "pos" : diff < 0 ? "neg" : "neutral") +
+            '">' +
+            (diff > 0 ? "▲ " : diff < 0 ? "▼ " : "• ") +
+            euro(diff) +
+            "</span><span>vs période précédente " +
+            (pc == null ? "(%) non calculable" : "(" + pct(pc) + ")") +
+            "</span>";
+        } else d = "<span>Comparaison non disponible</span>";
+        return (
+          '<div class="kpi"><div class="kpi-top">' +
+          label +
+          '<span class="kpi-icon">' +
+          icon +
+          '</span></div><div class="kpi-value">' +
+          value +
+          '</div><div class="kpi-foot">' +
+          d +
+          "</div></div>"
+        );
+      }
+      function renderKpis(target, data) {
+        const s = stats(data),
+          c = comparison(data),
+          p = c?.previous;
+        const delta = (cur, prev) =>
+          c?.has ? { has: true, current: cur, previous: prev } : null;
+        $(target).innerHTML = [
+          kpiCard(
+            "Chiffre d’affaires TTC",
+            euro(s.ttc),
+            "€",
+            delta(s.ttc, p?.ttc),
+          ),
+          kpiCard("Chiffre d’affaires HT", euro(s.ht), "↗", delta(s.ht, p?.ht)),
+          kpiCard("Total TVA", euro(s.vat), "%", delta(s.vat, p?.vat)),
+          kpiCard(
+            "Factures uniques",
+            number(s.invoices),
+            "▤",
+            delta(s.invoices, p?.invoices),
+          ),
+          kpiCard("Panier moyen TTC", euro(s.avg), "◉", delta(s.avg, p?.avg)),
+          kpiCard("Opérateurs distincts", number(s.operators), "♙", null),
+          kpiCard("Centres distincts", number(s.centres), "⌂", null),
+          kpiCard("Soins / affectations", number(s.cares), "✣", null),
+        ].join("");
+      }
+      const palette = [
+        "#2878f0",
+        "#16b8c5",
+        "#0c9b82",
+        "#e99a35",
+        "#8a6ce0",
+        "#d94d59",
+        "#4b9ed0",
+        "#9caa43",
+        "#e078aa",
+        "#65758b",
+      ];
+      function destroyChart(id) {
+        if (charts[id]) {
+          charts[id].destroy();
+          delete charts[id];
+        }
+      }
+      function makeChart(id, type, labels, datasets, opts = {}) {
+        const canvas = $(id);
+        if (!canvas) return;
+        destroyChart(id);
+        if (!window.Chart) {
+          canvas.parentElement.innerHTML =
+            '<div class="empty">Chart.js indisponible. Vérifiez votre connexion internet.</div>';
+          return;
+        }
+        charts[id] = new Chart(canvas, {
+          type,
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  usePointStyle: true,
+                  boxWidth: 7,
+                  font: { size: 10 },
+                },
+              },
+              tooltip: {
+                callbacks: {
+                  label: (c) =>
+                    c.dataset.label +
+                    ": " +
+                    (opts.money === false ? number(c.raw) : euro(c.raw)),
+                },
+              },
+            },
+            scales:
+              type === "doughnut"
+                ? {}
+                : {
+                    x: {
+                      grid: { display: false },
+                      ticks: { font: { size: 10 }, maxRotation: 0 },
+                    },
+                    y: {
+                      beginAtZero: true,
+                      grid: { color: "#edf1f6" },
+                      ticks: {
+                        font: { size: 10 },
+                        callback: (v) =>
+                          opts.money === false
+                            ? number(v)
+                            : new Intl.NumberFormat("fr-FR", {
+                                notation: "compact",
+                                maximumFractionDigits: 1,
+                              }).format(v),
+                      },
+                    },
+                  },
+            ...opts.options,
+          },
+        });
+      }
+      function yearsIn(data) {
+        return [
+          ...new Set(data.map((r) => r.year).filter(Number.isFinite)),
+        ].sort((a, b) => a - b);
+      }
+      function renderAll() {
+        const data = getFiltered();
+        $("#filterSummary").textContent = activeFilterText();
+        $("#printMeta").textContent =
+          "Fichier : " +
+          fileMeta.name +
+          " · Feuille : " +
+          fileMeta.sheet +
+          " · " +
+          new Date().toLocaleString("fr-FR") +
+          " · Filtres : " +
+          (activeFilterText() || "aucun");
+        renderKpis("#overviewKpis", data);
+        renderOverview(data);
+        renderKpis("#revenueKpis", data);
+        renderRevenue(data);
+        renderTime(data);
+        renderDimensionPage("operator", data);
+        renderDimensionPage("care", data);
+        renderDimensionPage("centre", data);
+        renderPivot();
+        renderInvoices();
+      }
+      function activeFilterText() {
+        const labels = [];
+        [
+          ["#fYear", "Année"],
+          ["#fMonth", "Mois"],
+          ["#fQuarter", "Trimestre"],
+          ["#fOperator", "Opérateur"],
+          ["#fCentre", "Centre"],
+          ["#fCare", "Soin"],
+        ].forEach(([id, l]) => {
+          if ($(id).value)
+            labels.push(l + ": " + $(id).selectedOptions[0].text);
+        });
+        if ($("#fStart").value) labels.push("Du " + $("#fStart").value);
+        if ($("#fEnd").value) labels.push("Au " + $("#fEnd").value);
+        return labels.join(" · ");
+      }
+      function renderOverview(d) {
+        const ys = yearsIn(d);
+        const ann = ys.map((y) => {
+          const a = d.filter((r) => r.year === y);
+          return { ttc: stats(a).ttc ?? 0, ht: stats(a).ht ?? 0 };
+        });
+        makeChart("#annualChart", "bar", ys.map(String), [
+          {
+            label: "CA TTC",
+            data: ann.map((x) => x.ttc),
+            backgroundColor: "#2878f0",
+            borderRadius: 5,
+          },
+          {
+            label: "CA HT",
+            data: ann.map((x) => x.ht),
+            backgroundColor: "#16b8c5",
+            borderRadius: 5,
+          },
+        ]);
+        const monthly = MONTHS.map((m, i) =>
+          d.reduce((s, r) => s + (r.month === i + 1 ? (r.ttc ?? 0) : 0), 0),
+        );
+        const colors = palette;
+        const md = ys.map((y, i) => ({
+          label: String(y),
+          data: MONTHS.map((m, mi) =>
+            d
+              .filter((r) => r.year === y && r.month === mi + 1)
+              .reduce((s, r) => s + (r.ttc ?? 0), 0),
+          ),
+          borderColor: colors[i % colors.length],
+          backgroundColor: colors[i % colors.length],
+          tension: 0.3,
+          spanGaps: false,
+        }));
+        makeChart(
+          "#monthlyChart",
+          "line",
+          MONTHS.map((m) => m.slice(0, 3)),
+          md,
+        );
+        const qds = ys.map((y, i) => ({
+          label: String(y),
+          data: [1, 2, 3, 4].map((q) =>
+            d
+              .filter((r) => r.year === y && r.quarter === q)
+              .reduce((s, r) => s + (r.ttc ?? 0), 0),
+          ),
+          backgroundColor: colors[i % colors.length],
+          borderRadius: 4,
+        }));
+        makeChart("#quarterChart", "bar", ["T1", "T2", "T3", "T4"], qds);
+        const op = aggregate(d, "operator")
+          .filter((x) => x.key !== "Non renseigné")
+          .slice(0, 10);
+        makeChart(
+          "#operatorChart",
+          "bar",
+          op.map((x) => x.key),
+          [
+            {
+              label: "CA TTC",
+              data: op.map((x) => x.ttc),
+              backgroundColor: "#2878f0",
+              borderRadius: 4,
+            },
+          ],
+          {
+            options: {
+              indexAxis: "y",
+              scales: {
+                x: {
+                  grid: { color: "#edf1f6" },
+                  ticks: {
+                    callback: (v) =>
+                      new Intl.NumberFormat("fr-FR", {
+                        notation: "compact",
+                      }).format(v),
+                  },
+                },
+                y: { grid: { display: false } },
+              },
+            },
+          },
+        );
+        const care = aggregate(d, "care")
+          .filter((x) => x.key !== "Non renseigné")
+          .slice(0, 10);
+        makeChart(
+          "#careChart",
+          "doughnut",
+          care.map((x) => x.key),
+          [
+            {
+              label: "CA TTC",
+              data: care.map((x) => x.ttc),
+              backgroundColor: palette,
+              borderWidth: 0,
+            },
+          ],
+          {
+            options: {
+              plugins: {
+                tooltip: {
+                  callbacks: {
+                    label: (c) =>
+                      c.label +
+                      ": " +
+                      euro(c.raw) +
+                      " (" +
+                      pct(stats(d).ttc ? (c.raw / stats(d).ttc) * 100 : null) +
+                      ")",
+                  },
+                },
+              },
+            },
+          },
+        );
+        const ce = aggregate(d, "centre")
+          .filter((x) => x.key !== "Non renseigné")
+          .slice(0, 10);
+        makeChart(
+          "#centreChart",
+          "bar",
+          ce.map((x) => x.key),
+          [
+            {
+              label: "CA TTC",
+              data: ce.map((x) => x.ttc),
+              backgroundColor: "#2878f0",
+            },
+            {
+              label: "CA HT",
+              data: ce.map((x) => x.ht),
+              backgroundColor: "#16b8c5",
+            },
+          ],
+          {
+            options: {
+              indexAxis: "y",
+              scales: {
+                x: { grid: { color: "#edf1f6" } },
+                y: { grid: { display: false } },
+              },
+            },
+          },
+        );
+      }
+      function renderRevenue(d) {
+        const ys = yearsIn(d);
+        const a = ys.map((y) => stats(d.filter((r) => r.year === y)));
+        makeChart("#revAnnual", "bar", ys.map(String), [
+          {
+            label: "TTC",
+            data: a.map((x) => x.ttc ?? 0),
+            backgroundColor: "#2878f0",
+          },
+          {
+            label: "HT",
+            data: a.map((x) => x.ht ?? 0),
+            backgroundColor: "#16b8c5",
+          },
+        ]);
+        const s = stats(d);
+        makeChart(
+          "#revMix",
+          "doughnut",
+          ["Montant HT", "TVA", "TTC"],
+          [
+            {
+              data: [s.ht ?? 0, s.vat ?? 0, s.ttc ?? 0],
+              backgroundColor: ["#2878f0", "#e99a35", "#16b8c5"],
+              borderWidth: 0,
+            },
+          ],
+        );
+        $("#annualTable").innerHTML = tableHTML(
+          ys.map((y) => {
+            const s = stats(d.filter((r) => r.year === y));
+            return {
+              Année: y,
+              "CA TTC": euro(s.ttc),
+              "CA HT": euro(s.ht),
+              TVA: euro(s.vat),
+              "Factures uniques": s.invoices,
+              "Panier moyen": euro(s.avg),
+            };
+          }),
+        );
+      }
+      function renderTime(d) {
+        const ys = yearsIn(d);
+        let prev = null;
+        const annual = ys.map((y) => {
+          const s = stats(d.filter((r) => r.year === y));
+          const out = {
+            Année: y,
+            "CA TTC": euro(s.ttc),
+            "CA HT": euro(s.ht),
+            TVA: euro(s.vat),
+            "Factures uniques": s.invoices,
+            Lignes: s.lines,
+            "Panier moyen": euro(s.avg),
+            "Évolution €": prev
+              ? euro((s.ttc ?? 0) - (prev.ttc ?? 0))
+              : "Non disponible",
+            "Évolution %":
+              prev && prev.ttc
+                ? pct((((s.ttc ?? 0) - prev.ttc) / Math.abs(prev.ttc)) * 100)
+                : "Non disponible",
+          };
+          prev = s;
+          return out;
+        });
+        $("#timeAnnualTable").innerHTML = tableHTML(annual);
+        const md = ys.map((y, i) => ({
+          label: String(y),
+          data: MONTHS.map((m, mi) =>
+            d.filter((r) => r.year === y && r.month === mi + 1).length
+              ? d
+                  .filter((r) => r.year === y && r.month === mi + 1)
+                  .reduce((s, r) => s + (r.ttc ?? 0), 0)
+              : null,
+          ),
+          borderColor: palette[i % palette.length],
+          backgroundColor: palette[i % palette.length],
+          tension: 0.3,
+          spanGaps: false,
+        }));
+        makeChart(
+          "#timeMonthly",
+          "line",
+          MONTHS.map((m) => m.slice(0, 3)),
+          md,
+        );
+        const qd = ys.map((y, i) => ({
+          label: String(y),
+          data: [1, 2, 3, 4].map((q) => {
+            const a = d.filter((r) => r.year === y && r.quarter === q);
+            return a.length ? a.reduce((s, r) => s + (r.ttc ?? 0), 0) : null;
+          }),
+          backgroundColor: palette[i % palette.length],
+        }));
+        makeChart("#timeQuarter", "bar", ["T1", "T2", "T3", "T4"], qd);
+        const monthRows = MONTHS.map((m, i) => {
+          const o = { Mois: m };
+          ys.forEach((y) => {
+            const a = d.filter((r) => r.year === y && r.month === i + 1);
+            o[y] = a.length
+              ? euro(a.reduce((s, r) => s + (r.ttc ?? 0), 0))
+              : "Non disponible";
+          });
+          return o;
+        });
+        $("#monthTable").innerHTML = tableHTML(monthRows);
+      }
+      function renderDimensionPage(dim, d) {
+        const cfg = {
+          operator: {
+            target: "operator",
+            label: "opérateur",
+            kpi: "#operatorKpis",
+            chart: "#operatorPageChart",
+            year: "#operatorYearChart",
+            table: "#operatorTable",
+            chartId: "operatorPageChart",
+            yearId: "operatorYearChart",
+          },
+          care: {
+            label: "soin",
+            kpi: "#careKpis",
+            chart: "#carePageChart",
+            year: "#careYearChart",
+            table: "#careTable",
+          },
+          centre: {
+            label: "centre",
+            kpi: "#centreKpis",
+            chart: "#centrePageChart",
+            year: "#centreYearChart",
+            table: "#centreTable",
+          },
+        }[dim];
+        const ag = aggregate(d, dim).filter((x) => x.key !== "Non renseigné");
+        const s = stats(d);
+        const top = ag[0];
+        const kpi = top
+          ? [
+              kpiCard(
+                "Nombre de " + cfg.label + "s",
+                number(ag.length),
+                "◈",
+                null,
+              ),
+              kpiCard("Premier contributeur", String(top.key), "★", null),
+              kpiCard("CA TTC du premier", euro(top.ttc), "€", null),
+              kpiCard(
+                "Part du premier",
+                pct(s.ttc ? (top.ttc / s.ttc) * 100 : null),
+                "%",
+                null,
+              ),
+            ].join("")
+          : '<div class="empty">Aucune dimension renseignée dans la sélection.</div>';
+        $(cfg.kpi).innerHTML = kpi;
+        makeChart(
+          cfg.chart,
+          "bar",
+          ag.slice(0, 15).map((x) => x.key),
+          [
+            {
+              label: "CA TTC",
+              data: ag.slice(0, 15).map((x) => x.ttc),
+              backgroundColor: "#2878f0",
+              borderRadius: 4,
+            },
+          ],
+          {
+            options: {
+              indexAxis: "y",
+              scales: {
+                x: { grid: { color: "#edf1f6" } },
+                y: { grid: { display: false } },
+              },
+            },
+          },
+        );
+        const ys = yearsIn(d).slice(-8),
+          topItems = ag.slice(0, 5).map((x) => x.key);
+        const datasets = topItems.map((key, i) => ({
+          label: key,
+          data: ys.map((y) =>
+            d
+              .filter((r) => r.year === y && r[dim] === key)
+              .reduce((s, r) => s + (r.ttc ?? 0), 0),
+          ),
+          borderColor: palette[i % palette.length],
+          backgroundColor: palette[i % palette.length],
+          tension: 0.3,
+        }));
+        makeChart(cfg.year, "line", ys.map(String), datasets);
+        $(cfg.table).innerHTML = tableHTML(
+          ag.map((x) => ({
+            [cfg.label.charAt(0).toUpperCase() + cfg.label.slice(1)]: x.key,
+            "CA TTC": euro(x.ttc),
+            "CA HT": euro(x.ht),
+            TVA: euro(x.vat),
+            "Factures uniques": x.invoices,
+            Lignes: x.lines,
+            "Panier moyen": euro(x.avg),
+            "Part du CA": pct(s.ttc ? (x.ttc / s.ttc) * 100 : null),
+          })),
+        );
+      }
+      function tableHTML(data) {
+        if (!data.length)
+          return '<div class="empty"><strong>Aucun résultat</strong>Les filtres actifs ne renvoient aucune donnée.</div>';
+        const keys = Object.keys(data[0]);
+        return (
+          '<div class="table-wrap"><table><thead><tr>' +
+          keys.map((k) => "<th>" + escapeHtml(k) + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          data
+            .map(
+              (row) =>
+                "<tr>" +
+                keys
+                  .map(
+                    (k) =>
+                      "<td>" + escapeHtml(row[k] ?? "Non disponible") + "</td>",
+                  )
+                  .join("") +
+                "</tr>",
+            )
+            .join("") +
+          "</tbody></table></div>"
+        );
+      }
+      function dimValue(r, k) {
+        return k === "operator"
+          ? r.operator
+          : k === "care"
+            ? r.care
+            : k === "centre"
+              ? r.centre
+              : k === "year"
+                ? (r.year ?? "Non disponible")
+                : k === "month"
+                  ? r.month
+                    ? MONTHS[r.month - 1]
+                    : "Non disponible"
+                  : k === "quarter"
+                    ? r.quarter
+                      ? "T" + r.quarter
+                      : "Non disponible"
+                    : "Non disponible";
+      }
+      function metricValue(a, metric) {
+        if (metric === "ttc") return a.reduce((s, r) => s + (r.ttc ?? 0), 0);
+        if (metric === "ht") return a.reduce((s, r) => s + (r.ht ?? 0), 0);
+        if (metric === "vat") return a.reduce((s, r) => s + (r.vat ?? 0), 0);
+        if (metric === "count") return a.length;
+        if (metric === "invoices")
+          return new Set(
+            a.map((r) => r.invoice).filter((x) => x !== "Non renseigné"),
+          ).size;
+        const n = new Set(
+          a.map((r) => r.invoice).filter((x) => x !== "Non renseigné"),
+        ).size;
+        return n ? a.reduce((s, r) => s + (r.ttc ?? 0), 0) / n : null;
+      }
+      function renderPivot() {
+        const body = getFiltered(),
+          rk = $("#pivotRows").value,
+          ck = $("#pivotCols").value,
+          metric = $("#pivotMetric").value;
+        if (rk === ck) {
+          $("#pivotTable").innerHTML =
+            '<div class="notice warn">Choisissez deux dimensions différentes.</div>';
+          return;
+        }
+        const rkeys = [...new Set(body.map((r) => dimValue(r, rk)))].sort(),
+          ckeys = [...new Set(body.map((r) => dimValue(r, ck)))].sort();
+        if (!body.length) {
+          $("#pivotTable").innerHTML =
+            '<div class="empty">Aucune donnée pour les filtres sélectionnés.</div>';
+          return;
+        }
+        const fmt = (v) =>
+          v == null
+            ? "Non disponible"
+            : metric === "count" || metric === "invoices"
+              ? number(v)
+              : euro(v);
+        let html =
+          '<div class="table-wrap"><table><thead><tr><th>' +
+          escapeHtml(rk) +
+          "</th>" +
+          ckeys
+            .map((c) => '<th class="num">' + escapeHtml(c) + "</th>")
+            .join("") +
+          '<th class="num">Total</th></tr></thead><tbody>';
+        rkeys.forEach((rkval) => {
+          let total = 0;
+          html += "<tr><td>" + escapeHtml(rkval) + "</td>";
+          ckeys.forEach((ckval) => {
+            const a = body.filter(
+                (r) => dimValue(r, rk) === rkval && dimValue(r, ck) === ckval,
+              ),
+              v = a.length ? metricValue(a, metric) : null;
+            if (v != null) total += v;
+            html += '<td class="num">' + fmt(v) + "</td>";
+          });
+          html += '<td class="num"><b>' + fmt(total) + "</b></td></tr>";
+        });
+        html += "</tbody></table></div>";
+        $("#pivotTable").innerHTML = html;
+      }
+      function renderInvoices() {
+        const d = getFiltered();
+        const q = norm($("#invoiceSearch").value);
+        filteredInvoiceRows = d.filter(
+          (r) =>
+            !q ||
+            [r.invoice, r.act, r.operator, r.centre, r.care].some((v) =>
+              norm(v).includes(q),
+            ),
+        );
+        const key = sortState.key,
+          dir = sortState.dir;
+        filteredInvoiceRows.sort((a, b) => {
+          let x = a[key],
+            y = b[key];
+          if (x instanceof Date) x = x.getTime();
+          if (y instanceof Date) y = y.getTime();
+          if (x == null) return 1;
+          if (y == null) return -1;
+          return (
+            (typeof x === "number" && typeof y === "number"
+              ? x - y
+              : String(x).localeCompare(String(y), "fr")) * dir
+          );
+        });
+        const size = Number($("#pageSize").value),
+          pages = Math.max(1, Math.ceil(filteredInvoiceRows.length / size));
+        invoicePage = Math.min(invoicePage, pages);
+        const start = (invoicePage - 1) * size,
+          items = filteredInvoiceRows.slice(start, start + size);
+        const cols = [
+          ["invoice", "Num facture"],
+          ["date", "Date factures"],
+          ["act", "Acte"],
+          ["operator", "Opérateur"],
+          ["centre", "Centre"],
+          ["ttc", "Montant TTC"],
+          ["ht", "Montant HT"],
+          ["vat", "TVA"],
+          ["care", "Affectation Soins.Machines Cyrnos"],
+          ["year", "Année"],
+          ["month", "Mois"],
+          ["quarter", "Trimestre"],
+        ];
+        let html =
+          '<div class="table-wrap"><table><thead><tr>' +
+          cols
+            .map(
+              ([k, l]) =>
+                '<th><button data-sort="' +
+                k +
+                '">' +
+                l +
+                (key === k ? (dir === 1 ? " ↑" : " ↓") : " ↕") +
+                "</button></th>",
+            )
+            .join("") +
+          "</tr></thead><tbody>";
+        if (items.length === 0)
+          html +=
+            '<tr><td colspan="' +
+            cols.length +
+            '" class="empty">Aucune facture ne correspond aux critères.</td></tr>';
+        items.forEach((r) => {
+          html +=
+            "<tr>" +
+            cols
+              .map(([k]) => {
+                let v = r[k];
+                if (k === "date")
+                  v = v ? r.date.toLocaleDateString("fr-FR") : "Non disponible";
+                if (["ttc", "ht", "vat"].includes(k))
+                  v = v == null ? "Non disponible" : euro(v);
+                if (k === "month") v = v ? MONTHS[v - 1] : "Non disponible";
+                if (k === "quarter") v = v ? "T" + v : "Non disponible";
+                return "<td>" + escapeHtml(v ?? "Non disponible") + "</td>";
+              })
+              .join("") +
+            "</tr>";
+        });
+        html += "</tbody></table></div>";
+        $("#invoiceTable").innerHTML = html;
+        $$("#invoiceTable [data-sort]").forEach((b) =>
+          b.addEventListener("click", () => {
+            const k = b.dataset.sort;
+            sortState = {
+              key: k,
+              dir: sortState.key === k ? -sortState.dir : 1,
+            };
+            renderInvoices();
+          }),
+        );
+        $("#invoiceCount").textContent =
+          filteredInvoiceRows.length +
+          " lignes affichées dans la sélection · " +
+          new Set(
+            filteredInvoiceRows
+              .map((r) => r.invoice)
+              .filter((x) => x !== "Non renseigné"),
+          ).size +
+          " factures uniques";
+        $("#pageInfo").textContent = filteredInvoiceRows.length
+          ? `Page ${invoicePage} / ${pages} · ${start + 1} à ${Math.min(start + size, filteredInvoiceRows.length)} sur ${filteredInvoiceRows.length}`
+          : "0 résultat";
+      }
+      function csvEscape(v) {
+        return '"' + String(v ?? "").replace(/"/g, '""') + '"';
+      }
+      function downloadCSV(name, headers, data) {
+        const lines = [
+          headers.map(csvEscape).join(";"),
+          ...data.map((r) => headers.map((h) => csvEscape(r[h])).join(";")),
+        ];
+        const blob = new Blob(["\ufeff" + lines.join("\r\n")], {
+          type: "text/csv;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob),
+          a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        a.click();
+        URL.revokeObjectURL(url);
+        notify("Export CSV généré.");
+      }
+      function exportInvoiceCSV() {
+        const cols = [
+          ["invoice", "Num facture"],
+          ["date", "Date factures"],
+          ["act", "Acte"],
+          ["operator", "Opérateur"],
+          ["centre", "Centre"],
+          ["ttc", "Montant TTC"],
+          ["ht", "Montant HT"],
+          ["vat", "TVA"],
+          ["care", "Soin / affectation"],
+          ["year", "Année"],
+          ["month", "Mois"],
+          ["quarter", "Trimestre"],
+        ];
+        downloadCSV(
+          "CURNOS_factures_filtrees.csv",
+          cols.map((c) => c[1]),
+          filteredInvoiceRows.map((r) =>
+            Object.fromEntries(
+              cols.map(([k, l]) => [
+                l,
+                k === "date"
+                  ? (r.date?.toISOString().slice(0, 10) ?? "")
+                  : r[k],
+              ]),
+            ),
+          ),
+        );
+      }
+      function exportSummary() {
+        const d = getFiltered(),
+          s = stats(d),
+          data = [
+            { Indicateur: "Fichier", Valeur: fileMeta.name },
+            { Indicateur: "Feuille", Valeur: fileMeta.sheet },
+            {
+              Indicateur: "Filtres actifs",
+              Valeur: activeFilterText() || "Aucun",
+            },
+            { Indicateur: "CA TTC", Valeur: s.ttc },
+            { Indicateur: "CA HT", Valeur: s.ht },
+            { Indicateur: "TVA", Valeur: s.vat },
+            { Indicateur: "Factures uniques", Valeur: s.invoices },
+            { Indicateur: "Nombre de lignes", Valeur: s.lines },
+            { Indicateur: "Panier moyen TTC", Valeur: s.avg },
+          ];
+        downloadCSV(
+          "CURNOS_synthese_financiere.csv",
+          ["Indicateur", "Valeur"],
+          data,
+        );
+      }
+      function switchPage(page) {
+        currentPage = page;
+        $$(".page").forEach((p) =>
+          p.classList.toggle("active", p.id === "page-" + page),
+        );
+        $$("#navigation button").forEach((b) =>
+          b.classList.toggle("active", b.dataset.page === page),
+        );
+        const names = {
+          overview: ["Vue d’ensemble", "Pilotage de la performance financière"],
+          revenue: [
+            "Analyse du chiffre d’affaires",
+            "Décomposition et structure des revenus",
+          ],
+          time: [
+            "Analyse temporelle",
+            "Lecture multi-années, mensuelle et trimestrielle",
+          ],
+          operators: [
+            "Analyse par opérateur",
+            "Contribution et dynamique des opérateurs",
+          ],
+          care: [
+            "Analyse par soin",
+            "Performance des soins et affectations machines",
+          ],
+          centres: [
+            "Analyse par centre",
+            "Comparaison de la performance des centres",
+          ],
+          cross: [
+            "Analyses croisées",
+            "Exploration multidimensionnelle des données",
+          ],
+          invoices: [
+            "Détail des factures",
+            "Exploration des lignes issues du classeur",
+          ],
+        };
+        $("#pageTitle").textContent = names[page][0];
+        $("#topPageTitle").textContent = names[page][0];
+        $("#topSubtitle").textContent = names[page][1];
+        $("#pageDescription").textContent = names[page][1];
+        if (page === "cross") renderPivot();
+        if (page === "invoices") renderInvoices();
+        setTimeout(() => Object.values(charts).forEach((c) => c.resize()), 40);
+      }
+      $("#browseBtn").onclick = () => $("#fileInput").click();
+      $("#fileInput").onchange = (e) =>
+        e.target.files[0] && loadFile(e.target.files[0]);
+      $("#changeFileBtn").onclick = () => $("#replaceInput").click();
+      $("#replaceInput").onchange = (e) => {
+        if (e.target.files[0]) {
+          rows = [];
+          originalRows = [];
+          $$("canvas").forEach((c) => destroyChart("#" + c.id));
+          $("#app").classList.add("hidden");
+          $("#welcome").classList.remove("hidden");
+          $("#welcomeStatus").textContent = "";
+          loadFile(e.target.files[0]);
+        }
+      };
+      const dz = $("#dropzone");
+      ["dragenter", "dragover"].forEach((ev) =>
+        dz.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dz.classList.add("drag");
+        }),
+      );
+      ["dragleave", "drop"].forEach((ev) =>
+        dz.addEventListener(ev, (e) => {
+          e.preventDefault();
+          dz.classList.remove("drag");
+        }),
+      );
+      dz.addEventListener("drop", (e) => {
+        const f = e.dataTransfer.files[0];
+        if (f) loadFile(f);
+      });
+      $("#navigation").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-page]");
+        if (b) switchPage(b.dataset.page);
+      });
+      [
+        "#fYear",
+        "#fStart",
+        "#fEnd",
+        "#fMonth",
+        "#fQuarter",
+        "#fOperator",
+        "#fCentre",
+        "#fCare",
+      ].forEach((id) =>
+        $(id).addEventListener("change", () => {
+          invoicePage = 1;
+          renderAll();
+        }),
+      );
+      $("#resetFilters").onclick = () => {
+        [
+          "#fYear",
+          "#fStart",
+          "#fEnd",
+          "#fMonth",
+          "#fQuarter",
+          "#fOperator",
+          "#fCentre",
+          "#fCare",
+        ].forEach((id) => ($(id).value = ""));
+        renderAll();
+      };
+      $("#buildPivot").onclick = renderPivot;
+      $("#invoiceSearch").oninput = () => {
+        invoicePage = 1;
+        renderInvoices();
+      };
+      $("#pageSize").onchange = () => {
+        invoicePage = 1;
+        renderInvoices();
+      };
+      $("#prevPage").onclick = () => {
+        invoicePage = Math.max(1, invoicePage - 1);
+        renderInvoices();
+      };
+      $("#nextPage").onclick = () => {
+        invoicePage++;
+        renderInvoices();
+      };
+      $("#exportInvoices").onclick = exportInvoiceCSV;
+      $("#exportSummary").onclick = exportSummary;
+      $("#printBtn").onclick = () => window.print();
+    </script>
+  </body>
+</html>
