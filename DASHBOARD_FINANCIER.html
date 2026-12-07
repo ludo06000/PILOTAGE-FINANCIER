@@ -932,32 +932,32 @@
 
             <div class="modop-columns">
                 <div class="modop-item">
-                    <strong>Colonne1. Num facture</strong>
+                    <strong>Colonne1. NUM FACTURE</strong>
                     <span>Numéro ou référence de la facture.</span>
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 2. Date factures</strong>
+                    <strong>Colonne 2. DATE FACTURE</strong>
                     <span>Date de facturation au format date Excel.</span>
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 3. Acte</strong>
-                    <span>Désignation ou nature de l'acte.</span>
+                    <strong>Colonne 3. PRESTATION</strong>
+                    <span>Désignation ou nature de la prestation, de l'acte.</span>
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 4. Centre</strong>
-                    <span>Nom de la ville  ou du magasin concerné.</span>
+                    <strong>Colonne 4. ENTITE</strong>
+                    <span>Nom de la ville, du magasin concerné, du Site, de l'Agence, Etablissement, Périmètre...</span>
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 5. Montant TTC</strong>
+                    <strong>Colonne 5. MONTANT TTC</strong>
                     <span>Montant toutes taxes comprises, au format numérique.</span>
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 6. Montant HT</strong>
+                    <strong>Colonne 6. MONTANT HT</strong>
                     <span>Montant hors taxes, au format numérique.</span>
                 </div>
 
@@ -967,8 +967,8 @@
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 8. Affectation Activité</strong>
-                    <span>Catégorie ou affectation Activité.</span>
+                    <strong>Colonne 8. CATEGORIE</strong>
+                    <span>Grande famille de métier ou pôle d'activité permettant de regrouper les prestations similaires.</span>
                 </div>
 
                 <div class="modop-item">
@@ -987,8 +987,8 @@
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 12. Operateurs</strong>
-                    <span>Nom de l'opérateur concerné.</span>
+                    <strong>Colonne 12. INTERVENANT</strong>
+                    <span>Collaborateur, praticien ou technicien ayant réalisé la prestation facturée. Permet d'attribuer et d'analyser le chiffre d'affaires généré par personne.</span>
                 </div>
             </div>
 
@@ -1036,15 +1036,15 @@
           </button>
           <button data-page="operators">
             <span class="nav-ico">♙</span
-            ><span class="nav-text">Analyse par opérateur</span>
+            ><span class="nav-text">Analyse par intervenants</span>
           </button>
           <button data-page="care">
             <span class="nav-ico">✣</span
-            ><span class="nav-text">Analyse par soin</span>
+            ><span class="nav-text">Analyse par Catégories</span>
           </button>
           <button data-page="centres">
             <span class="nav-ico">⌂</span
-            ><span class="nav-text">Analyse par centre</span>
+            ><span class="nav-text">Analyse par entité</span>
           </button>
           <button data-page="cross">
             <span class="nav-ico">▦</span
@@ -1129,19 +1129,19 @@
               </select>
             </div>
             <div class="filter">
-              <label>OPÉRATEUR</label
+              <label>INTERVENANT</label
               ><select id="fOperator">
                 <option value="">Tous</option>
               </select>
             </div>
             <div class="filter">
-              <label>CENTRE</label
+              <label>ENTITE</label
               ><select id="fCentre">
                 <option value="">Tous</option>
               </select>
             </div>
             <div class="filter">
-              <label>SOIN / AFFECTATION</label
+              <label>CATEGORIE</label
               ><select id="fCare">
                 <option value="">Tous</option>
               </select>
@@ -1209,9 +1209,9 @@
               <div class="panel">
                 <div class="panel-head">
                   <div>
-                    <h3>Contribution des soins / machines</h3>
+                    <h3>Catégories</h3>
                     <div class="panel-sub">
-                      Affectation Soins.Machines Cyrnos
+                      Catégories
                     </div>
                   </div>
                 </div>
@@ -1220,7 +1220,7 @@
               <div class="panel">
                 <div class="panel-head">
                   <div>
-                    <h3>Performance par centre</h3>
+                    <h3>Performance par Entité</h3>
                     <div class="panel-sub">Comparaison du CA TTC et HT</div>
                   </div>
                 </div>
@@ -1314,7 +1314,7 @@
             <div class="grid-2">
               <div class="panel">
                 <div class="panel-head">
-                  <div><h3>Classement des opérateurs</h3></div>
+                  <div><h3>Classement des Intervenants</h3></div>
                 </div>
                 <div class="chart-wrap tall">
                   <canvas id="operatorPageChart"></canvas>
@@ -1322,7 +1322,7 @@
               </div>
               <div class="panel">
                 <div class="panel-head">
-                  <div><h3>Évolution annuelle par opérateur</h3></div>
+                  <div><h3>Évolution annuelle par intervenant</h3></div>
                 </div>
                 <div class="chart-wrap tall">
                   <canvas id="operatorYearChart"></canvas>
@@ -1331,7 +1331,7 @@
             </div>
             <div class="panel">
               <div class="panel-head">
-                <div><h3>Détail des opérateurs</h3></div>
+                <div><h3>Détail des intervenants</h3></div>
               </div>
               <div id="operatorTable"></div>
             </div>
@@ -1341,7 +1341,7 @@
             <div class="grid-2">
               <div class="panel">
                 <div class="panel-head">
-                  <div><h3>Classement des soins / machines</h3></div>
+                  <div><h3>Classement des Prestations</h3></div>
                 </div>
                 <div class="chart-wrap tall">
                   <canvas id="carePageChart"></canvas>
@@ -1349,7 +1349,7 @@
               </div>
               <div class="panel">
                 <div class="panel-head">
-                  <div><h3>Évolution annuelle des soins</h3></div>
+                  <div><h3>Évolution annuelle des prestations</h3></div>
                 </div>
                 <div class="chart-wrap tall">
                   <canvas id="careYearChart"></canvas>
@@ -1358,7 +1358,7 @@
             </div>
             <div class="panel">
               <div class="panel-head">
-                <div><h3>Détail des soins / affectations</h3></div>
+                <div><h3>Détail des prestations</h3></div>
               </div>
               <div id="careTable"></div>
             </div>
@@ -1368,7 +1368,7 @@
             <div class="grid-2">
               <div class="panel">
                 <div class="panel-head">
-                  <div><h3>Comparaison des centres</h3></div>
+                  <div><h3>Comparaison des entités</h3></div>
                 </div>
                 <div class="chart-wrap tall">
                   <canvas id="centrePageChart"></canvas>
@@ -1376,7 +1376,7 @@
               </div>
               <div class="panel">
                 <div class="panel-head">
-                  <div><h3>Évolution annuelle par centre</h3></div>
+                  <div><h3>Évolution annuelle par entité</h3></div>
                 </div>
                 <div class="chart-wrap tall">
                   <canvas id="centreYearChart"></canvas>
@@ -1385,7 +1385,7 @@
             </div>
             <div class="panel">
               <div class="panel-head">
-                <div><h3>Tableau de performance des centres</h3></div>
+                <div><h3>Tableau de performance des entités</h3></div>
               </div>
               <div id="centreTable"></div>
             </div>
@@ -1405,9 +1405,9 @@
                 <label
                   >EN LIGNES
                   <select id="pivotRows" class="field">
-                    <option value="operator">Opérateur</option>
-                    <option value="care">Soin / affectation</option>
-                    <option value="centre">Centre</option>
+                    <option value="operator">Intervenant</option>
+                    <option value="care">Catégorie</option>
+                    <option value="centre">Entité</option>
                     <option value="year">Année</option>
                     <option value="month">Mois</option>
                     <option value="quarter">Trimestre</option>
@@ -1416,9 +1416,9 @@
                   >EN COLONNES
                   <select id="pivotCols" class="field">
                     <option value="year">Année</option>
-                    <option value="operator">Opérateur</option>
-                    <option value="care">Soin / affectation</option>
-                    <option value="centre">Centre</option>
+                    <option value="operator">Intervenant</option>
+                    <option value="care">Catégorie</option>
+                    <option value="centre">Entité</option>
                     <option value="quarter">Trimestre</option>
                     <option value="month">Mois</option>
                   </select></label
@@ -1494,45 +1494,18 @@
         "Décembre",
       ];
       const REQUIRED = [
-        [
-          "invoice",
-          "Num facture",
-          [
-            "num facture",
-            "numero facture",
-            "n facture",
-            "no facture",
-            "numéro facture",
-          ],
-        ],
-        [
-          "date",
-          "Date factures",
-          ["date factures", "date facture", "date de facture"],
-        ],
-        ["act", "Acte", ["acte"]],
-        ["centre", "Centre", ["centre"]],
-        ["ttc", "Montant TTC", ["montant ttc", "total ttc"]],
-        ["ht", "Montant HT", ["montant ht", "total ht"]],
-        ["vat", "TVA", ["tva", "montant tva"]],
-        [
-          "care",
-          "Affectation Soins.Machines Cyrnos",
-          [
-            "affectation soins machines cyrnos",
-            "affectation soins machines",
-            "affectation soins",
-            "soins machines cyrnos",
-          ],
-        ],
-        ["year", "ANNEE", ["annee", "année", "an"]],
-        ["month", "MOIS", ["mois"]],
-        ["quarter", "QUARTER", ["quarter", "trimestre"]],
-        [
-          "operator",
-          "Operateurs",
-          ["operateurs", "operateur", "opérateur", "opérateurs"],
-        ],
+        ["invoice","NUM FACTURE",["num facture","numero facture","n facture","no facture","numéro facture","NUM FACTURE"]],
+        ["date","DATE FACTURE",["date factures", "date facture", "date de facture","DATE FACTURE"]],
+        ["act", "PRESTATION", ["PRESTATIONS","PRESTATION","Prestation","Prestations", "Actes","Acte","Réalisations","REALISATIONS"]],
+        ["centre", "ENTITE", ["centre","Centres","Entité","ENTITE","ENTITES","Entités"]],
+        ["ttc", "MONTANT TTC", ["montant ttc", "total ttc","TTC","Ttc","ttc","MONTANT TTC"]],
+        ["ht", "MONTANT HT", ["montant ht", "total ht","Ht","Montant HT","MONTANT HT"]],
+        ["vat", "TVA", ["tva", "montant tva","TVA"]],
+        ["care","CATEGORIE",["affectation","soins","affectation soins","catégorie","Catégories","Domaine","Catégorie","CATEGORIE"]],
+        ["year", "ANNEE", ["annee", "année", "an","ANNEE"]],
+        ["month", "MOIS", ["mois","month","MOIS"]],
+        ["quarter", "QUARTER", ["quarter", "trimestre","QUARTER"]],
+        ["operator","INTERVENANT",["operateurs", "operateur", "opérateur", "opérateurs","Intervenant","Intervenants","INTERVENANT"]],
       ];
       let rows = [],
         originalRows = [],
@@ -2038,9 +2011,9 @@
             delta(s.invoices, p?.invoices),
           ),
           kpiCard("Panier moyen TTC", euro(s.avg), "◉", delta(s.avg, p?.avg)),
-          kpiCard("Opérateurs distincts", number(s.operators), "♙", null),
-          kpiCard("Centres distincts", number(s.centres), "⌂", null),
-          kpiCard("Soins / affectations", number(s.cares), "✣", null),
+          kpiCard("Intervenants distincts", number(s.operators), "♙", null),
+          kpiCard("Entités distinctes", number(s.centres), "⌂", null),
+          kpiCard("Catégories", number(s.cares), "✣", null),
         ].join("");
       }
       const palette = [
@@ -2156,9 +2129,9 @@
           ["#fYear", "Année"],
           ["#fMonth", "Mois"],
           ["#fQuarter", "Trimestre"],
-          ["#fOperator", "Opérateur"],
-          ["#fCentre", "Centre"],
-          ["#fCare", "Soin"],
+          ["#fOperator", "Intervenant"],
+          ["#fCentre", "Entité"],
+          ["#fCare", "Catégorie"],
         ].forEach(([id, l]) => {
           if ($(id).value)
             labels.push(l + ": " + $(id).selectedOptions[0].text);
@@ -2659,13 +2632,13 @@
         const cols = [
           ["invoice", "Num facture"],
           ["date", "Date factures"],
-          ["act", "Acte"],
-          ["operator", "Opérateur"],
-          ["centre", "Centre"],
+          ["act", "Prestation"],
+          ["operator", "Intervenant"],
+          ["centre", "Entité"],
           ["ttc", "Montant TTC"],
           ["ht", "Montant HT"],
           ["vat", "TVA"],
-          ["care", "Affectation Soins.Machines Cyrnos"],
+          ["care", "Catégorie"],
           ["year", "Année"],
           ["month", "Mois"],
           ["quarter", "Trimestre"],
@@ -2753,14 +2726,14 @@
       function exportInvoiceCSV() {
         const cols = [
           ["invoice", "Num facture"],
-          ["date", "Date factures"],
-          ["act", "Acte"],
-          ["operator", "Opérateur"],
+          ["date", "Date facture"],
+          ["act", "Prestation"],
+          ["operator", "Intervenant"],
           ["centre", "Centre"],
           ["ttc", "Montant TTC"],
           ["ht", "Montant HT"],
           ["vat", "TVA"],
-          ["care", "Soin / affectation"],
+          ["care", "Catégorie"],
           ["year", "Année"],
           ["month", "Mois"],
           ["quarter", "Trimestre"],
