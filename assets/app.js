@@ -26,7 +26,7 @@
         ["care", "CATEGORIE", ["CATEGORIE"]],
         ["year", "ANNEE", ["ANNEE"]],
         ["month", "MOIS", ["MOIS"]],
-        ["quarter", "TRIMESTRE", ["TRIMESTRE"]],
+        ["quarter", "QUARTER", ["QUARTER", "TRIMESTRE"]],
         ["operator", "INTERVENANT", ["INTERVENANT"]],
       ];
       let rows = [],
@@ -1163,7 +1163,7 @@
           ["care", "CATEGORIE"],
           ["year", "ANNEE"],
           ["month", "MOIS"],
-          ["quarter", "TRIMESTRE"],
+          ["quarter", "QUARTER"],
         ];
         let html =
           '<div class="table-wrap"><table><thead><tr>' +
@@ -1258,7 +1258,7 @@
           ["care", "CATEGORIE"],
           ["year", "ANNEE"],
           ["month", "MOIS"],
-          ["quarter", "TRIMESTRE"],
+          ["quarter", "QUARTER"],
         ];
         downloadCSV(
           "CURNOS_factures_filtrees.csv",

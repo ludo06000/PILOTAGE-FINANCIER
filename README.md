@@ -14,4 +14,4 @@ L'import lit le fichier sélectionné avec `file.arrayBuffer()` puis analyse le 
 
 Le site GitHub Pages est public : ne publiez pas de fichier Excel confidentiel dans le dépôt. La CSP fournie dans une balise meta convient au site statique ; `frame-ancestors` est ignoré dans une CSP meta, à configurer en en-tête HTTP si une protection contre l'intégration en iframe est nécessaire.
 
-Les colonnes métier attendues sont : NUM FACTURE, DATE FACTURE, PRESTATION, ENTITE, MONTANT TTC, MONTANT HT, TVA, CATEGORIE, ANNEE, MOIS, TRIMESTRE, INTERVENANT.
+Les colonnes métier attendues sont : NUM FACTURE, DATE FACTURE, PRESTATION, ENTITE, MONTANT TTC, MONTANT HT, TVA, CATEGORIE, ANNEE, MOIS, QUARTER, INTERVENANT. L'ancien intitulé TRIMESTRE reste accepté comme alias.

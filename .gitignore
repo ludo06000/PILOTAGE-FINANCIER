@@ -1,0 +1,32 @@
+# Fichiers système macOS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Dépendances et build (si vous utilisez npm, Vite, Webpack, etc.)
+node_modules/
+dist/
+build/
+.cache/
+.parcel-cache/
+.vite/
+*.tsbuildinfo
+
+# Logs et variables d'environnement
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.env
+.env.local
+.env.*.local
+
+# Éditeurs et IDE
+.vscode/
+.idea/
+*.swp
+*.swo

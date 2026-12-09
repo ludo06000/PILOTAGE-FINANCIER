@@ -16,7 +16,7 @@
           <div>
             <strong>Team Dev Development</strong>
             <small class="welcome-department">DIRECTION FINANCIÈRE</small>
-            <small class="welcome-credits">Created by Ludo C & Jean-Cherles L</small>
+            <small class="welcome-credits">Created by Ludo C &amp; Jean-Cherles L</small>
           </div>
         </div>
         <div class="eyebrow welcome-eyebrow">
@@ -35,7 +35,7 @@
             Connecter mon fichier Excel
           </button>
           <input id="fileInput" type="file" accept=".xlsx,.xls,.xlsm" hidden />
-          <div></div>
+          <div id="welcomeStatus" aria-live="polite"></div>
         </div>
         <div class="modop">
             <div class="modop-header">
@@ -107,7 +107,7 @@
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 11. TRIMESTRE</strong>
+                    <strong>Colonne 11. QUARTER</strong>
                     <span>Trimestre de référence (ex. : T1).</span>
                 </div>
 
@@ -243,7 +243,7 @@
               </select>
             </div>
             <div class="filter">
-              <label>TRIMESTRE</label
+              <label>QUARTER</label
               ><select id="fQuarter">
                 <option value="">Tous</option>
                 <option value="1">T1</option>
@@ -534,7 +534,7 @@
                     <option value="centre">ENTITE</option>
                     <option value="year">ANNEE</option>
                     <option value="month">MOIS</option>
-                    <option value="quarter">TRIMESTRE</option>
+                    <option value="quarter">QUARTER</option>
                   </select></label
                 ><label
                   >EN COLONNES
@@ -543,7 +543,7 @@
                     <option value="operator">INTERVENANT</option>
                     <option value="care">CATEGORIE</option>
                     <option value="centre">ENTITE</option>
-                    <option value="quarter">TRIMESTRE</option>
+                    <option value="quarter">QUARTER</option>
                     <option value="month">MOIS</option>
                   </select></label
                 ><label
