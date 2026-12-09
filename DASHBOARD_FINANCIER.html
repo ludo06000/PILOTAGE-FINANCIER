@@ -882,8 +882,8 @@
         <div class="upload-brand">
           <div class="brand-mark">TD</div>
           <div>
-            <strong>Team Dev Development</strong
-            ><small
+            <strong>Team Dev Development</strong>
+            <small
               style="
                 display: block;
                 color: #9eacc2;
@@ -891,6 +891,15 @@
                 font-size: 10px;
               "
               >DIRECTION FINANCIÈRE</small
+            >
+            <small
+              style="
+                display: block;
+                color: #ef450c;
+                letter-spacing: 0.2em;
+                font-size: 10px;
+              "
+              >Created by Ludo C & Jean-Cherles L</small
             >
           </div>
         </div>
@@ -932,7 +941,7 @@
 
             <div class="modop-columns">
                 <div class="modop-item">
-                    <strong>Colonne1. NUM FACTURE</strong>
+                    <strong>Colonne 1. NUM FACTURE</strong>
                     <span>Numéro ou référence de la facture.</span>
                 </div>
 
@@ -982,7 +991,7 @@
                 </div>
 
                 <div class="modop-item">
-                    <strong>Colonne 11. QUARTER</strong>
+                    <strong>Colonne 11. TRIMESTRE</strong>
                     <span>Trimestre de référence (ex. : T1).</span>
                 </div>
 
@@ -996,8 +1005,7 @@
                 <strong>Points de vigilance</strong>
                 <ul>
                 <li>Les 12 colonnes doivent être présentes.</li>
-                <li>Les en-têtes doivent respecter les noms attendus
-                    ou leurs variantes reconnues par l'application.</li>
+                <li>Les en-têtes doivent reprendre exactement les 12 intitulés de référence.</li>
                 <li>Les montants doivent être des valeurs numériques.</li>
                 <li>Les dates doivent être reconnues par Excel.</li>
                 <li>Les en-têtes doivent se trouver dans les
@@ -1101,7 +1109,7 @@
           </div>
           <div class="filters no-print" id="globalFilters">
             <div class="filter">
-              <label>ANNÉE</label
+              <label>ANNEE</label
               ><select id="fYear">
                 <option value="">Toutes les années</option>
               </select>
@@ -1405,22 +1413,22 @@
                 <label
                   >EN LIGNES
                   <select id="pivotRows" class="field">
-                    <option value="operator">Intervenant</option>
-                    <option value="care">Catégorie</option>
-                    <option value="centre">Entité</option>
-                    <option value="year">Année</option>
-                    <option value="month">Mois</option>
-                    <option value="quarter">Trimestre</option>
+                    <option value="operator">INTERVENANT</option>
+                    <option value="care">CATEGORIE</option>
+                    <option value="centre">ENTITE</option>
+                    <option value="year">ANNEE</option>
+                    <option value="month">MOIS</option>
+                    <option value="quarter">TRIMESTRE</option>
                   </select></label
                 ><label
                   >EN COLONNES
                   <select id="pivotCols" class="field">
-                    <option value="year">Année</option>
-                    <option value="operator">Intervenant</option>
-                    <option value="care">Catégorie</option>
-                    <option value="centre">Entité</option>
-                    <option value="quarter">Trimestre</option>
-                    <option value="month">Mois</option>
+                    <option value="year">ANNEE</option>
+                    <option value="operator">INTERVENANT</option>
+                    <option value="care">CATEGORIE</option>
+                    <option value="centre">ENTITE</option>
+                    <option value="quarter">TRIMESTRE</option>
+                    <option value="month">MOIS</option>
                   </select></label
                 ><label
                   >INDICATEUR
@@ -1494,18 +1502,18 @@
         "Décembre",
       ];
       const REQUIRED = [
-        ["invoice","NUM FACTURE",["num facture","numero facture","n facture","no facture","numéro facture","NUM FACTURE"]],
-        ["date","DATE FACTURE",["date factures", "date facture", "date de facture","DATE FACTURE"]],
-        ["act", "PRESTATION", ["PRESTATIONS","PRESTATION","Prestation","Prestations", "Actes","Acte","Réalisations","REALISATIONS"]],
-        ["centre", "ENTITE", ["centre","Centres","Entité","ENTITE","ENTITES","Entités"]],
-        ["ttc", "MONTANT TTC", ["montant ttc", "total ttc","TTC","Ttc","ttc","MONTANT TTC"]],
-        ["ht", "MONTANT HT", ["montant ht", "total ht","Ht","Montant HT","MONTANT HT"]],
-        ["vat", "TVA", ["tva", "montant tva","TVA"]],
-        ["care","CATEGORIE",["affectation","soins","affectation soins","catégorie","Catégories","Domaine","Catégorie","CATEGORIE"]],
-        ["year", "ANNEE", ["annee", "année", "an","ANNEE"]],
-        ["month", "MOIS", ["mois","month","MOIS"]],
-        ["quarter", "QUARTER", ["quarter", "trimestre","QUARTER"]],
-        ["operator","INTERVENANT",["operateurs", "operateur", "opérateur", "opérateurs","Intervenant","Intervenants","INTERVENANT"]],
+        ["invoice", "NUM FACTURE", ["NUM FACTURE"]],
+        ["date", "DATE FACTURE", ["DATE FACTURE"]],
+        ["act", "PRESTATION", ["PRESTATION"]],
+        ["centre", "ENTITE", ["ENTITE"]],
+        ["ttc", "MONTANT TTC", ["MONTANT TTC"]],
+        ["ht", "MONTANT HT", ["MONTANT HT"]],
+        ["vat", "TVA", ["TVA"]],
+        ["care", "CATEGORIE", ["CATEGORIE"]],
+        ["year", "ANNEE", ["ANNEE"]],
+        ["month", "MOIS", ["MOIS"]],
+        ["quarter", "TRIMESTRE", ["TRIMESTRE"]],
+        ["operator", "INTERVENANT", ["INTERVENANT"]],
       ];
       let rows = [],
         originalRows = [],
@@ -1623,7 +1631,7 @@
           const wb = XLSX.read(buffer, { type: "array", cellDates: true });
           const found = detectSheet(wb);
           if (!found || found.score < REQUIRED.length) {
-            const missing = REQUIRED.filter((x) => !found?.map[x[0]]).map(
+            const missing = REQUIRED.filter((x) => found?.map[x[0]] == null).map(
               (x) => x[1],
             );
             throw Error(
@@ -2630,18 +2638,18 @@
         const start = (invoicePage - 1) * size,
           items = filteredInvoiceRows.slice(start, start + size);
         const cols = [
-          ["invoice", "Num facture"],
-          ["date", "Date factures"],
-          ["act", "Prestation"],
-          ["operator", "Intervenant"],
-          ["centre", "Entité"],
-          ["ttc", "Montant TTC"],
-          ["ht", "Montant HT"],
+          ["invoice", "NUM FACTURE"],
+          ["date", "DATE FACTURE"],
+          ["act", "PRESTATION"],
+          ["operator", "INTERVENANT"],
+          ["centre", "ENTITE"],
+          ["ttc", "MONTANT TTC"],
+          ["ht", "MONTANT HT"],
           ["vat", "TVA"],
-          ["care", "Catégorie"],
-          ["year", "Année"],
-          ["month", "Mois"],
-          ["quarter", "Trimestre"],
+          ["care", "CATEGORIE"],
+          ["year", "ANNEE"],
+          ["month", "MOIS"],
+          ["quarter", "TRIMESTRE"],
         ];
         let html =
           '<div class="table-wrap"><table><thead><tr>' +
@@ -2725,18 +2733,18 @@
       }
       function exportInvoiceCSV() {
         const cols = [
-          ["invoice", "Num facture"],
-          ["date", "Date facture"],
-          ["act", "Prestation"],
-          ["operator", "Intervenant"],
-          ["centre", "Centre"],
-          ["ttc", "Montant TTC"],
-          ["ht", "Montant HT"],
+          ["invoice", "NUM FACTURE"],
+          ["date", "DATE FACTURE"],
+          ["act", "PRESTATION"],
+          ["operator", "INTERVENANT"],
+          ["centre", "ENTITE"],
+          ["ttc", "MONTANT TTC"],
+          ["ht", "MONTANT HT"],
           ["vat", "TVA"],
-          ["care", "Catégorie"],
-          ["year", "Année"],
-          ["month", "Mois"],
-          ["quarter", "Trimestre"],
+          ["care", "CATEGORIE"],
+          ["year", "ANNEE"],
+          ["month", "MOIS"],
+          ["quarter", "TRIMESTRE"],
         ];
         downloadCSV(
           "CURNOS_factures_filtrees.csv",
