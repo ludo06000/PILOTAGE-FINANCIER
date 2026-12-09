@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101d36" />
+    <title>LUDO — Analyse Chiffre d'Affaires</title>
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body>
+    <section id="welcome" class="upload-screen">
+    <div class="upload-shell">
+        <div class="upload-brand">
+          <div class="brand-mark">TD</div>
+          <div>
+            <strong>Team Dev Development</strong>
+            <small class="welcome-department">DIRECTION FINANCIÈRE</small>
+            <small class="welcome-credits">Created by Ludo C &amp; Jean-Cherles L</small>
+          </div>
+        </div>
+        <div class="eyebrow welcome-eyebrow">
+          BUSINESS INTELLIGENCE FINANCIÈRE
+        </div>
+        <h1>PILOTAGE FINANCIER</h1>
+        <p>Votre performance financière, en temps réel.</p>
+        <div id="dropzone" class="dropzone">
+          <div class="excel-icon">X</div>
+          <h2>Connectez vos données financières</h2>
+          <p>
+            Glissez-déposez votre fichier ici ou cliquez pour parcourir vos
+            fichiers
+          </p>
+          <button class="btn btn-primary" id="browseBtn">
+            Connecter mon fichier Excel
+          </button>
+          <input id="fileInput" type="file" accept=".xlsx,.xls,.xlsm" hidden />
+          <div id="welcomeStatus" aria-live="polite"></div>
+        </div>
+        <div class="modop">
+            <div class="modop-header">
+                <div class="modop-icon">i</div>
+                <div>
+                <h3>MODE OPÉRATOIRE</h3>
+                <p>Préparation du fichier Excel avant importation</p>
+                </div>
+            </div>
+
+            <div class="modop-intro">
+                <strong>Format du fichier attendu</strong>
+                <p>
+                Fichier Excel au format .xlsx, .xls ou .xlsm.
+                Les données doivent être organisées dans une feuille
+                contenant les 12 colonnes obligatoires ci-dessous.
+                </p>
+            </div>
+
+            <div class="modop-columns">
+                <div class="modop-item">
+                    <strong>Colonne 1. NUM FACTURE</strong>
+                    <span>Numéro ou référence de la facture.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 2. DATE FACTURE</strong>
+                    <span>Date de facturation au format date Excel.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 3. PRESTATION</strong>
+                    <span>Désignation ou nature de la prestation, de l'acte.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 4. ENTITE</strong>
+                    <span>Nom de la ville, du magasin concerné, du Site, de l'Agence, Etablissement, Périmètre...</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 5. MONTANT TTC</strong>
+                    <span>Montant toutes taxes comprises, au format numérique.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 6. MONTANT HT</strong>
+                    <span>Montant hors taxes, au format numérique.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 7. TVA</strong>
+                    <span>Montant de la TVA, au format numérique.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 8. CATEGORIE</strong>
+                    <span>Grande famille de métier ou pôle d'activité permettant de regrouper les prestations similaires.</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 9. ANNEE</strong>
+                    <span>Année de référence (ex. : 2026).</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 10. MOIS</strong>
+                    <span>Mois de référence (ex. : Janvier ).</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 11. QUARTER</strong>
+                    <span>Trimestre de référence (ex. : T1).</span>
+                </div>
+
+                <div class="modop-item">
+                    <strong>Colonne 12. INTERVENANT</strong>
+                    <span>Collaborateur, praticien ou technicien ayant réalisé la prestation facturée. Permet d'attribuer et d'analyser le chiffre d'affaires généré par personne.</span>
+                </div>
+            </div>
+
+            <div class="modop-warning">
+                <strong>Points de vigilance</strong>
+                <ul>
+                <li>Les 12 colonnes doivent être présentes.</li>
+                <li>Les en-têtes doivent reprendre exactement les 12 intitulés de référence.</li>
+                <li>Les montants doivent être des valeurs numériques.</li>
+                <li>Les dates doivent être reconnues par Excel.</li>
+                <li>Les en-têtes doivent se trouver dans les
+                    30 premières lignes de la feuille.</li>
+                </ul>
+            </div>
+
+            <div class="modop-footer">
+                <strong>Confidentialité :</strong>
+                les données sont traitées localement dans votre navigateur.
+                Aucun fichier n'est envoyé sur un serveur.
+            </div>
+        </div>
+    </div>
+    </section>
+
+    <div id="app" class="app hidden">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div><strong>Team Dev Development</strong><small>PILOTAGE FINANCIER</small></div>
+        </div>
+        <div class="nav-label">ANALYSE FINANCIÈRE</div>
+        <nav class="nav" id="navigation">
+          <button class="active" data-page="overview">
+            <span class="nav-ico">◫</span
+            ><span class="nav-text">Vue d'ensemble</span>
+          </button>
+          <button data-page="revenue">
+            <span class="nav-ico">↗</span
+            ><span class="nav-text">Analyse du chiffre d'affaires</span>
+          </button>
+          <button data-page="time">
+            <span class="nav-ico">◷</span
+            ><span class="nav-text">Analyse temporelle</span>
+          </button>
+          <button data-page="operators">
+            <span class="nav-ico">♙</span
+            ><span class="nav-text">Analyse par intervenants</span>
+          </button>
+          <button data-page="care">
+            <span class="nav-ico">✣</span
+            ><span class="nav-text">Analyse par Catégories</span>
+          </button>
+          <button data-page="centres">
+            <span class="nav-ico">⌂</span
+            ><span class="nav-text">Analyse par entité</span>
+          </button>
+          <button data-page="cross">
+            <span class="nav-ico">▦</span
+            ><span class="nav-text">Analyses croisées</span>
+          </button>
+          <button data-page="invoices">
+            <span class="nav-ico">▤</span
+            ><span class="nav-text">Détail des factures</span>
+          </button>
+        </nav>
+        <div class="side-foot">
+          Données confidentielles · Traitement local<br /><span id="sideRows"
+            >Aucun fichier chargé</span
+          >
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div class="top-title">
+            <b id="topPageTitle">Vue d'ensemble</b
+            ><span id="topSubtitle">Pilotage de la performance financière</span>
+          </div>
+          <div class="top-actions">
+            <span class="file-chip" id="fileName">—</span
+            ><button class="btn" id="printBtn">Imprimer / PDF</button
+            ><button class="btn btn-primary" id="changeFileBtn">
+              Changer de fichier</button
+            ><input
+              id="replaceInput"
+              type="file"
+              accept=".xlsx,.xls,.xlsm"
+              hidden
+            />
+          </div>
+        </header>
+        <div class="content">
+          <div class="report-head">
+            <h1>PILOTAGE FINANCIER CYRNOS</h1>
+            <p id="printMeta"></p>
+          </div>
+          <div class="page-head">
+            <div>
+              <div class="eyebrow">ESPACE DE PILOTAGE</div>
+              <h1 id="pageTitle">Vue d'ensemble</h1>
+              <p id="pageDescription">
+                Synthèse financière consolidée à partir du fichier importé.
+              </p>
+            </div>
+            <div class="no-print">
+              <button class="btn" id="exportSummary">
+                Exporter la synthèse CSV
+              </button>
+            </div>
+          </div>
+          <div class="filters no-print" id="globalFilters">
+            <div class="filter">
+              <label>ANNEE</label
+              ><select id="fYear">
+                <option value="">Toutes les années</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>DATE DE DÉBUT</label><input id="fStart" type="date" />
+            </div>
+            <div class="filter">
+              <label>DATE DE FIN</label><input id="fEnd" type="date" />
+            </div>
+            <div class="filter">
+              <label>MOIS</label
+              ><select id="fMonth">
+                <option value="">Tous les mois</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>QUARTER</label
+              ><select id="fQuarter">
+                <option value="">Tous</option>
+                <option value="1">T1</option>
+                <option value="2">T2</option>
+                <option value="3">T3</option>
+                <option value="4">T4</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>INTERVENANT</label
+              ><select id="fOperator">
+                <option value="">Tous</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>ENTITE</label
+              ><select id="fCentre">
+                <option value="">Tous</option>
+              </select>
+            </div>
+            <div class="filter">
+              <label>CATEGORIE</label
+              ><select id="fCare">
+                <option value="">Tous</option>
+              </select>
+            </div>
+            <div class="filter filter-actions">
+              <button class="btn btn-quiet" id="resetFilters">
+                Réinitialiser les filtres
+              </button>
+            </div>
+          </div>
+          <div class="active-filters" id="filterSummary"></div>
+          <section id="page-overview" class="page active">
+            <div id="overviewKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Évolution annuelle du chiffre d'affaires</h3>
+                    <div class="panel-sub">Montants HT et TTC par exercice</div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="annualChart"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Évolution mensuelle</h3>
+                    <div class="panel-sub">
+                      Comparaison des exercices sélectionnés
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="monthlyChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Performance trimestrielle</h3>
+                    <div class="panel-sub">
+                      CA TTC par trimestre et par année
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="quarterChart"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Contribution des opérateurs</h3>
+                    <div class="panel-sub">Classement selon le CA TTC</div>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="operatorChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Catégories</h3>
+                    <div class="panel-sub">
+                      Catégories
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="careChart"></canvas></div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Performance par Entité</h3>
+                    <div class="panel-sub">Comparaison du CA TTC et HT</div>
+                  </div>
+                </div>
+                <div class="chart-wrap"><canvas id="centreChart"></canvas></div>
+              </div>
+            </div>
+          </section>
+          <section id="page-revenue" class="page">
+            <div id="revenueKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>CA TTC / HT par année</h3>
+                    <div class="panel-sub">Lecture comparative</div>
+                  </div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="revAnnual"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Structure du chiffre d'affaires</h3>
+                    <div class="panel-sub">
+                      HT, TVA et TTC — sommes issues du fichier
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap tall"><canvas id="revMix"></canvas></div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>Synthèse financière par exercice</h3></div>
+              </div>
+              <div id="annualTable"></div>
+            </div>
+          </section>
+          <section id="page-time" class="page">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Analyse annuelle</h3>
+                  <div class="panel-sub">
+                    CA, TVA, factures et évolutions calculés sur les exercices
+                    disponibles
+                  </div>
+                </div>
+              </div>
+              <div id="timeAnnualTable"></div>
+            </div>
+            <div class="grid-2 section-spaced">
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Comparaison mensuelle</h3>
+                    <div class="panel-sub">
+                      Les mois sans donnée restent distincts des montants nuls
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="timeMonthly"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Comparaison trimestrielle</h3>
+                    <div class="panel-sub">
+                      Les périodes incomplètes sont signalées
+                    </div>
+                  </div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="timeQuarter"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="panel section-spaced">
+              <div class="panel-head">
+                <div><h3>Tableau mensuel multi-années</h3></div>
+              </div>
+              <div id="monthTable"></div>
+            </div>
+          </section>
+          <section id="page-operators" class="page">
+            <div id="operatorKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Classement des Intervenants</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="operatorPageChart"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Évolution annuelle par intervenant</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="operatorYearChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>Détail des intervenants</h3></div>
+              </div>
+              <div id="operatorTable"></div>
+            </div>
+          </section>
+          <section id="page-care" class="page">
+            <div id="careKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Classement des Prestations</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="carePageChart"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Évolution annuelle des prestations</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="careYearChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>Détail des prestations</h3></div>
+              </div>
+              <div id="careTable"></div>
+            </div>
+          </section>
+          <section id="page-centres" class="page">
+            <div id="centreKpis" class="kpis"></div>
+            <div class="grid-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Comparaison des entités</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="centrePageChart"></canvas>
+                </div>
+              </div>
+              <div class="panel">
+                <div class="panel-head">
+                  <div><h3>Évolution annuelle par entité</h3></div>
+                </div>
+                <div class="chart-wrap tall">
+                  <canvas id="centreYearChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <div><h3>Tableau de performance des entités</h3></div>
+              </div>
+              <div id="centreTable"></div>
+            </div>
+          </section>
+          <section id="page-cross" class="page">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Tableau croisé dynamique</h3>
+                  <div class="panel-sub">
+                    Choisissez les dimensions et l'indicateur. Les filtres
+                    globaux s'appliquent également.
+                  </div>
+                </div>
+              </div>
+              <div class="table-tools">
+                <label
+                  >EN LIGNES
+                  <select id="pivotRows" class="field">
+                    <option value="operator">INTERVENANT</option>
+                    <option value="care">CATEGORIE</option>
+                    <option value="centre">ENTITE</option>
+                    <option value="year">ANNEE</option>
+                    <option value="month">MOIS</option>
+                    <option value="quarter">QUARTER</option>
+                  </select></label
+                ><label
+                  >EN COLONNES
+                  <select id="pivotCols" class="field">
+                    <option value="year">ANNEE</option>
+                    <option value="operator">INTERVENANT</option>
+                    <option value="care">CATEGORIE</option>
+                    <option value="centre">ENTITE</option>
+                    <option value="quarter">QUARTER</option>
+                    <option value="month">MOIS</option>
+                  </select></label
+                ><label
+                  >INDICATEUR
+                  <select id="pivotMetric" class="field">
+                    <option value="ttc">CA TTC</option>
+                    <option value="ht">CA HT</option>
+                    <option value="vat">TVA</option>
+                    <option value="count">Nombre de lignes</option>
+                    <option value="invoices">Factures uniques</option>
+                    <option value="average">Panier moyen TTC</option>
+                  </select></label
+                ><button class="btn btn-primary" id="buildPivot">
+                  Actualiser le croisement
+                </button>
+              </div>
+              <div id="pivotTable"></div>
+            </div>
+          </section>
+          <section id="page-invoices" class="page">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Explorateur des factures</h3>
+                  <div class="panel-sub" id="invoiceCount"></div>
+                </div>
+                <button class="btn btn-primary no-print" id="exportInvoices">
+                  Exporter les résultats CSV
+                </button>
+              </div>
+              <div class="table-tools no-print">
+                <input
+                  id="invoiceSearch"
+                  placeholder="Rechercher une facture, un acte, un opérateur…"
+                /><select id="pageSize" class="field">
+                  <option>25</option>
+                  <option>50</option>
+                  <option>100</option>
+                  <option>250</option></select
+                ><span class="muted">lignes par page</span>
+              </div>
+              <div id="invoiceTable"></div>
+              <div class="pagination no-print">
+                <span id="pageInfo"></span>
+                <div>
+                  <button class="btn" id="prevPage">Précédent</button>
+                  <button class="btn" id="nextPage">Suivant</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div id="globalNotice"></div>
+        </div>
+      </main>
+    </div>
+    <script src="assets/xlsx.full.min.js" defer></script>
+    <script src="assets/chart.umd.min.js" defer></script>
+    <script src="assets/app.js" defer></script>
+  </body>
+</html>
